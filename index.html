@@ -1,0 +1,3033 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="theme-color" content="#006B47" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Nuspalm • Calculadora Hídrica</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — PALETA PERSONALIZÁVEL NUSPALM & VIDRO ESPELHADO
+       ========================================================================= */
+    :root {
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+      /* Cores do Tema (Padrão: Esmeralda) */
+      --accent-deep: #064E3B;
+      --accent-primary: #006B47;
+      --accent-bright: #00875A;
+      --accent-text: #006B47;
+      --accent-hover-start: #007A52;
+      --accent-hover-end: #009966;
+      --accent-on: #FFFFFF;
+      --accent-on-soft: rgba(255, 255, 255, 0.22);
+      --accent-on-pill-bg: rgba(255, 255, 255, 0.18);
+      --accent-on-pill-border: rgba(255, 255, 255, 0.38);
+
+      --accent-deep-rgb: 6, 78, 59;
+      --accent-primary-rgb: 0, 107, 71;
+      --accent-bright-rgb: 0, 135, 90;
+      --accent-glow-rgb: 16, 185, 129;
+
+      --bg-base: #E2EFEA;
+      --bg-stop-1: #F4FAF7;
+      --bg-stop-2: #E2EFEA;
+      --bg-stop-3: #D9EAE3;
+
+      --surface-mint: #ECF5F1;
+      --surface-mint-light: #F4FAF7;
+      --op-bg-1: #E2F0EA;
+      --op-bg-2: #D2E6DD;
+      --key-bg-2: rgba(235, 244, 240, 0.86);
+      --key-hover-2: #DCF0E7;
+      --dir-hover-2: #E1F1EA;
+      --mini-bg-1: rgba(244, 250, 247, 0.96);
+      --mini-bg-2: rgba(232, 245, 239, 0.92);
+      --mini-head: #E2F0EA;
+      --mini-foot: #DCEEE6;
+      --toast-bg: rgba(6, 78, 59, 0.95);
+
+      --text-primary: #0F241C;
+      --text-secondary: #355447;
+      --text-muted: #5F7E70;
+
+      --loss-primary: #C62828;
+      --loss-bright: #DC2626;
+      --loss-soft: rgba(220, 38, 38, 0.10);
+      --loss-ring: #DC2626;
+
+      --gain-soft: rgba(0, 135, 90, 0.11);
+      --gain-ring: #00875A;
+
+      /* Efeito Espelho Líquido */
+      --glass-bg: linear-gradient(140deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 250, 247, 0.68) 52%, rgba(232, 245, 239, 0.80) 100%);
+      --glass-bg-soft: rgba(255, 255, 255, 0.60);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-outline: rgba(0, 107, 71, 0.15);
+      --glass-shadow:
+        0 0 0 1px var(--glass-outline),
+        0 18px 42px rgba(6, 78, 59, 0.09),
+        0 4px 12px rgba(6, 78, 59, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 1px 0 0 rgba(255, 255, 255, 0.72);
+
+      --table-border: rgba(0, 107, 71, 0.14);
+      --table-subhead: rgba(0, 135, 90, 0.08);
+      --table-even: rgba(255, 255, 255, 0.44);
+      --table-hover: rgba(0, 135, 90, 0.05);
+      --table-geral: rgba(0, 107, 71, 0.08);
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 75% 55% at 8% -8%, rgba(var(--accent-glow-rgb), 0.18), transparent 58%),
+        radial-gradient(ellipse 68% 50% at 94% 6%, rgba(255, 255, 255, 0.95), transparent 52%),
+        radial-gradient(ellipse 70% 55% at 50% 106%, rgba(var(--accent-primary-rgb), 0.13), transparent 60%),
+        linear-gradient(145deg, var(--bg-stop-1) 0%, var(--bg-stop-2) 48%, var(--bg-stop-3) 100%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    /* =========================================================================
+       2. ESTRUTURA GERAL & PAINÉIS ESPELHADOS
+       ========================================================================= */
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 12px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .mirror-panel {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px) saturate(130%);
+      -webkit-backdrop-filter: blur(14px) saturate(130%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    /* Brilho diagonal espelhado */
+    .mirror-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(128deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.08) 26%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .mirror-panel > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =========================================================================
+       3. BARRA SUPERIOR E SELETOR DE COR
+       ========================================================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-deep) 0%, var(--accent-bright) 100%);
+      box-shadow: 0 6px 14px rgba(var(--accent-primary-rgb), 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-on);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      min-width: 0;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .btn-action {
+      appearance: none;
+      border: 1px solid var(--glass-outline);
+      background: rgba(255, 255, 255, 0.74);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(var(--accent-deep-rgb), 0.05);
+      transition: transform 0.14s var(--ease), background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn-action:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: var(--accent-bright);
+      transform: translateY(-1px);
+    }
+
+    .btn-action:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-action:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-reset {
+      color: var(--loss-primary);
+    }
+
+    .btn-reset.is-armed {
+      background: var(--loss-bright) !important;
+      color: #FFFFFF !important;
+      border-color: var(--loss-bright) !important;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+      animation: armedPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes armedPulse {
+      from { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.42); }
+      to { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.08); }
+    }
+
+    /* Botão e Painel Flutuante de Personalização de Cor */
+    .btn-color-trigger {
+      padding: 7px 10px;
+    }
+
+    .color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--accent-primary);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.18);
+      flex-shrink: 0;
+    }
+
+    .color-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.18);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+
+    .color-panel {
+      position: fixed;
+      top: 68px;
+      right: max(12px, calc((100vw - 1120px) / 2 + 12px));
+      z-index: 85;
+      width: min(300px, calc(100vw - 24px));
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      border-radius: 18px;
+      box-shadow:
+        0 0 0 1px var(--glass-outline),
+        0 20px 44px rgba(15, 23, 42, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+      animation: panelPop 0.18s var(--ease);
+    }
+
+    @keyframes panelPop {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 480px) {
+      .color-panel {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        top: 72px;
+        animation: panelPopMobile 0.18s var(--ease);
+      }
+
+      @keyframes panelPopMobile {
+        from { opacity: 0; transform: translate(-50%, -6px) scale(0.97); }
+        to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      }
+    }
+
+    .color-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .color-panel-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .color-close-btn {
+      appearance: none;
+      border: 1px solid var(--table-border);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-secondary);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .color-close-btn:hover {
+      background: #FFFFFF;
+      color: var(--text-primary);
+    }
+
+    .color-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .color-swatch {
+      appearance: none;
+      height: 38px;
+      border-radius: 11px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      font-weight: 900;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14), 0 3px 8px rgba(15, 23, 42, 0.12);
+      transition: transform 0.12s var(--ease), box-shadow 0.14s ease;
+    }
+
+    .color-swatch:hover {
+      transform: translateY(-1px) scale(1.03);
+    }
+
+    .color-swatch.is-active {
+      box-shadow: 0 0 0 2.5px var(--text-primary), 0 5px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    .color-custom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-mint-light);
+      border: 1px solid var(--table-border);
+    }
+
+    .color-native-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .color-native-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 34px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .color-native-input::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .color-native-input::-webkit-color-swatch {
+      border: none;
+      border-radius: 7px;
+    }
+
+    .color-native-input::-moz-color-swatch {
+      border: none;
+      border-radius: 7px;
+    }
+
+    .color-hex {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .color-reset-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 8px 12px;
+    }
+
+    /* =========================================================================
+       4. GRADE PRINCIPAL (MOBILE EMPILHADO / DESKTOP LADO A LADO)
+       ========================================================================= */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1.3fr) minmax(330px, 0.94fr);
+        gap: 16px;
+      }
+    }
+
+    /* =========================================================================
+       5. PAINEL ESQUERDO — TABELA DE TURNOS & GERAL
+       ========================================================================= */
+    .table-banner {
+      background: linear-gradient(135deg, var(--accent-deep) 0%, var(--accent-primary) 50%, var(--accent-bright) 100%);
+      color: var(--accent-on);
+      padding: 13px 14px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .table-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.24) 0%, transparent 44%);
+      pointer-events: none;
+    }
+
+    .table-banner h1 {
+      margin: 0;
+      font-size: clamp(0.95rem, 2.5vw, 1.3rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .banner-pill {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-on-pill-bg);
+      border: 1px solid var(--accent-on-pill-border);
+      position: relative;
+      z-index: 1;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.hemo-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 300px;
+    }
+
+    .hemo-table th {
+      background: var(--table-subhead);
+      color: var(--text-primary);
+      font-size: clamp(0.68rem, 1.8vw, 0.80rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 10px 6px;
+      border-bottom: 1.5px solid var(--table-border);
+      border-right: 1px solid var(--table-border);
+      text-align: center;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .hemo-table th.col-turn {
+      padding-left: 4px;
+      padding-right: 4px;
+    }
+
+    .hemo-table th:last-child {
+      border-right: none;
+    }
+
+    .col-turn { width: 19%; }
+    .col-val  { width: 28%; }
+    .col-tot  { width: 25%; }
+
+    @media (min-width: 600px) {
+      .col-turn { width: 16%; }
+      .col-val  { width: 29%; }
+      .col-tot  { width: 26%; }
+    }
+
+    .hemo-table td {
+      padding: 0;
+      border-bottom: 1px solid var(--table-border);
+      border-right: 1px solid var(--table-border);
+      vertical-align: middle;
+      height: 58px;
+    }
+
+    .hemo-table td:last-child {
+      border-right: none;
+    }
+
+    .hemo-table tbody tr:nth-child(even) {
+      background: var(--table-even);
+    }
+
+    .hemo-table tbody tr:hover {
+      background: var(--table-hover);
+    }
+
+    .cell-turn {
+      text-align: center;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .cell-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 58px;
+      padding: 6px 11px;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+      text-align: right;
+      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .cell-btn:hover {
+      background: rgba(255, 255, 255, 0.56);
+    }
+
+    .cell-btn.is-selected-gain {
+      background: var(--gain-soft);
+      border-color: var(--gain-ring);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .cell-btn.is-selected-loss {
+      background: var(--loss-soft);
+      border-color: var(--loss-ring);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .cell-btn.pulse-gain {
+      animation: flashGain 0.65s var(--ease);
+    }
+
+    .cell-btn.pulse-loss {
+      animation: flashLoss 0.65s var(--ease);
+    }
+
+    @keyframes flashGain {
+      0% { background: rgba(var(--accent-glow-rgb), 0.36); box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.7); }
+      100% { background: var(--gain-soft); }
+    }
+
+    @keyframes flashLoss {
+      0% { background: rgba(220, 38, 38, 0.30); box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.65); }
+      100% { background: var(--loss-soft); }
+    }
+
+    .cell-val {
+      font-size: clamp(0.92rem, 2.2vw, 1.08rem);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .cell-val.is-dash {
+      color: var(--text-muted);
+      font-weight: 600;
+      align-self: center;
+    }
+
+    .cell-subtitle {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.1;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    /* Seletor mais específico (.hemo-table td.cell-total) para vencer .hemo-table td { padding: 0 } */
+    .hemo-table td.cell-total {
+      padding: 6px 18px 6px 6px;
+      text-align: right;
+      font-size: clamp(0.92rem, 2.2vw, 1.06rem);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .cell-total.is-pos { color: var(--accent-text); }
+    .cell-total.is-neg { color: var(--loss-primary); }
+    .cell-total.is-zero { color: var(--text-muted); }
+    .hemo-table td.cell-total.is-dash { color: var(--text-muted); text-align: center; font-weight: 600; padding-left: 6px; padding-right: 6px; }
+
+    /* Rodapé GERAL */
+    .hemo-table tfoot td {
+      background: var(--table-geral);
+      border-top: 2px solid var(--table-border);
+      border-bottom: none;
+      height: 54px;
+      padding: 8px 13px 8px 6px;
+      font-size: clamp(0.88rem, 2.3vw, 1.1rem);
+      font-weight: 800;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .hemo-table tfoot td:last-child:not(.geral-dash) {
+      padding-right: 18px;
+    }
+
+    .hemo-table tfoot td.geral-label {
+      text-align: center;
+      padding: 8px 4px;
+      font-size: clamp(0.68rem, 1.8vw, 0.80rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 480px) {
+      .cell-btn {
+        padding-left: 7px;
+        padding-right: 7px;
+      }
+
+      .hemo-table tfoot td {
+        padding-left: 5px;
+        padding-right: 9px;
+      }
+
+      .hemo-table td.cell-total,
+      .hemo-table tfoot td:last-child:not(.geral-dash) {
+        padding-left: 5px;
+        padding-right: 13px;
+      }
+
+      .hemo-table td.cell-total.is-dash,
+      .hemo-table tfoot td.geral-dash {
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+
+      .hemo-table th.col-turn,
+      .hemo-table tfoot td.geral-label {
+        padding-left: 3px;
+        padding-right: 3px;
+      }
+    }
+
+    .geral-gain { color: var(--text-primary); }
+    .geral-loss { color: var(--loss-primary); }
+    .geral-tot.is-pos { color: var(--accent-text); }
+    .geral-tot.is-neg { color: var(--loss-primary); }
+    .geral-tot.is-zero { color: var(--text-muted); }
+    .geral-dash { color: var(--text-muted); text-align: center !important; font-weight: 600; }
+
+    /* Rodapé de controle de turnos */
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-top: 1px solid var(--table-border);
+      background: var(--glass-bg-soft);
+    }
+
+    .shift-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-shift-mod {
+      padding: 5px 10px;
+      font-size: 0.75rem;
+    }
+
+    .table-icon-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .btn-icon-sm {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-icon-sm svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .btn-clear-cell {
+      color: var(--text-secondary);
+    }
+
+    .btn-clear-cell:hover:not(:disabled) {
+      color: var(--loss-primary);
+      border-color: var(--loss-ring);
+    }
+
+    /* =========================================================================
+       6. PAINEL DIREITO — CALCULADORA ESPELHADA RÁPIDA
+       ========================================================================= */
+    .calc-panel {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 860px) {
+      .calc-panel {
+        position: sticky;
+        top: 14px;
+      }
+    }
+
+    .calc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .calc-heading {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .target-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .target-pill.is-gain {
+      background: var(--gain-soft);
+      color: var(--accent-text);
+      border-color: rgba(var(--accent-bright-rgb), 0.35);
+    }
+
+    .target-pill.is-loss {
+      background: var(--loss-soft);
+      color: var(--loss-primary);
+      border-color: rgba(220, 38, 38, 0.32);
+    }
+
+    .selector-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    /* Botões de Turno */
+    .turn-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      min-width: 44px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--table-border);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      transition: all 0.14s ease;
+    }
+
+    .pill-btn:hover {
+      background: #FFFFFF;
+      border-color: var(--accent-bright);
+    }
+
+    .pill-btn.is-active {
+      background: linear-gradient(135deg, var(--accent-deep) 0%, var(--accent-bright) 100%);
+      color: var(--accent-on);
+      border-color: transparent;
+      box-shadow: 0 5px 12px rgba(var(--accent-primary-rgb), 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    /* Toggle Ganho / Perda */
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .type-btn {
+      appearance: none;
+      height: 40px;
+      border-radius: 11px;
+      border: 1px solid var(--table-border);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .type-btn:hover {
+      background: #FFFFFF;
+    }
+
+    .type-btn.is-active-gain {
+      background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-bright) 100%);
+      color: var(--accent-on);
+      border-color: transparent;
+      box-shadow: 0 5px 14px rgba(var(--accent-primary-rgb), 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .type-btn.is-active-loss {
+      background: linear-gradient(135deg, var(--loss-bright) 0%, var(--loss-primary) 100%);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 5px 14px rgba(220, 38, 38, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* Visor espelhado fixo com miniatura da tabela (não abre teclado no celular) */
+    .display-box {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--table-border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 9px;
+      box-shadow: inset 0 2px 6px rgba(var(--accent-deep-rgb), 0.05), 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .display-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 2px 0;
+    }
+
+    /* Miniatura interativa da tabela hemodinâmica dentro do visor */
+    .mini-table-card {
+      flex: 0 0 clamp(148px, 51%, 186px);
+      max-height: 112px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 9px;
+      border: 1px solid var(--table-border);
+      background: linear-gradient(160deg, var(--mini-bg-1) 0%, var(--mini-bg-2) 100%);
+      overflow: hidden;
+      box-shadow: 0 2px 7px rgba(var(--accent-deep-rgb), 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .mini-banner {
+      appearance: none;
+      border: none;
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-deep) 0%, var(--accent-bright) 100%);
+      color: var(--accent-on);
+      font-family: inherit;
+      font-size: 0.48rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-align: center;
+      padding: 2.5px 4px;
+      line-height: 1.1;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .mini-scroll {
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex: 1;
+      min-height: 0;
+      scrollbar-width: thin;
+    }
+
+    .mini-scroll::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .mini-scroll::-webkit-scrollbar-thumb {
+      background: rgba(var(--accent-primary-rgb), 0.28);
+      border-radius: 99px;
+    }
+
+    table.mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 0.5rem;
+      line-height: 1.1;
+    }
+
+    .mini-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--mini-head);
+      color: var(--text-primary);
+      font-size: 0.41rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      padding: 2.5px 1px;
+      text-align: center;
+      border-bottom: 1px solid var(--table-border);
+      border-right: 1px solid rgba(var(--accent-primary-rgb), 0.1);
+      white-space: nowrap;
+    }
+
+    .mini-table th:last-child {
+      border-right: none;
+    }
+
+    .mini-col-t   { width: 22%; }
+    .mini-col-v   { width: 26%; }
+    .mini-col-tot { width: 26%; }
+
+    .mini-table td {
+      padding: 0;
+      border-bottom: 1px solid rgba(var(--accent-primary-rgb), 0.09);
+      border-right: 1px solid rgba(var(--accent-primary-rgb), 0.09);
+      text-align: right;
+      vertical-align: middle;
+      height: 16px;
+    }
+
+    .mini-table td:last-child {
+      border-right: none;
+    }
+
+    .mini-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .mini-turn {
+      text-align: center !important;
+      font-weight: 800;
+      font-size: 0.5rem;
+      color: var(--text-primary);
+      padding: 0 1px !important;
+    }
+
+    .mini-cell-btn {
+      appearance: none;
+      width: 100%;
+      height: 100%;
+      min-height: 16px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.49rem;
+      font-weight: 800;
+      padding: 1px 2px;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .mini-cell-btn.is-dash {
+      justify-content: center;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .mini-cell-btn.is-selected-gain {
+      background: rgba(var(--accent-bright-rgb), 0.19);
+      border-color: var(--gain-ring);
+      color: var(--accent-text);
+    }
+
+    .mini-cell-btn.is-selected-loss {
+      background: rgba(220, 38, 38, 0.16);
+      border-color: var(--loss-ring);
+      color: var(--loss-primary);
+    }
+
+    .mini-cell-btn.pulse-gain {
+      animation: flashGain 0.65s var(--ease);
+    }
+
+    .mini-cell-btn.pulse-loss {
+      animation: flashLoss 0.65s var(--ease);
+    }
+
+    .mini-tot {
+      padding: 1px 2px !important;
+      font-size: 0.49rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .mini-tot.is-pos { color: var(--accent-text); }
+    .mini-tot.is-neg { color: var(--loss-primary); }
+    .mini-tot.is-zero { color: var(--text-muted); }
+    .mini-tot.is-dash { text-align: center !important; color: var(--text-muted); font-weight: 600; }
+
+    .mini-table tfoot td {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      background: var(--mini-foot);
+      border-top: 1.5px solid var(--table-border);
+      border-bottom: none;
+      padding: 2px 2px !important;
+      font-size: 0.48rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      height: 17px;
+    }
+
+    .mini-table tfoot td.mini-geral-lbl {
+      text-align: center;
+      font-size: 0.41rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      color: var(--text-secondary);
+      padding: 0 1px !important;
+      white-space: nowrap;
+    }
+
+    .mini-geral-gain { color: var(--text-primary); }
+    .mini-geral-loss { color: var(--loss-primary); }
+    .mini-geral-tot.is-pos { color: var(--accent-text); }
+    .mini-geral-tot.is-neg { color: var(--loss-primary); }
+    .mini-geral-tot.is-zero { color: var(--text-muted); }
+    .mini-geral-dash { text-align: center !important; color: var(--text-muted); font-weight: 600; }
+
+    .display-box.is-gain-mode {
+      border-color: rgba(var(--accent-bright-rgb), 0.28);
+    }
+
+    .display-box.is-loss-mode {
+      border-color: rgba(220, 38, 38, 0.26);
+    }
+
+    .display-box.shake {
+      animation: shakeX 0.3s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .expr-display {
+      width: 100%;
+      min-height: 2.05rem;
+      color: var(--text-primary);
+      font-size: 1.52rem;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: right;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      -webkit-user-select: none;
+      user-select: none;
+      min-width: 0;
+    }
+
+    .expr-display::-webkit-scrollbar {
+      display: none;
+    }
+
+    .expr-display.is-empty {
+      color: var(--text-muted);
+    }
+
+    .preview-btn {
+      appearance: none;
+      width: 100%;
+      border: 1px dashed var(--table-border);
+      background: var(--surface-mint-light);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 9px;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    @media (max-width: 390px) {
+      .mini-table-card {
+        flex-basis: 142px;
+      }
+      table.mini-table,
+      .mini-cell-btn,
+      .mini-tot {
+        font-size: 0.46rem;
+      }
+      .expr-display {
+        font-size: 1.32rem;
+      }
+      .preview-btn {
+        font-size: 0.68rem;
+        padding: 4px 6px;
+      }
+      .preview-btn.is-op {
+        font-size: 0.82rem;
+        padding: 4px 6px;
+      }
+    }
+
+    .preview-btn:disabled {
+      cursor: default;
+    }
+
+    .preview-btn.is-empty {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .preview-btn.has-val.is-gain {
+      background: var(--gain-soft);
+      border-style: solid;
+      border-color: rgba(var(--accent-bright-rgb), 0.35);
+      color: var(--accent-text);
+    }
+
+    .preview-btn.has-val.is-loss {
+      background: var(--loss-soft);
+      border-style: solid;
+      border-color: rgba(220, 38, 38, 0.32);
+      color: var(--loss-primary);
+    }
+
+    .preview-btn.has-val:hover {
+      filter: brightness(0.97);
+    }
+
+    .preview-btn.is-op {
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 5px 9px;
+      letter-spacing: -0.01em;
+    }
+
+    /* Teclado Numérico 4 Colunas:
+       Topo: C (2 col) | Apagar X (2 col)
+       Direita: − | + | Próximo/Lançar (2 lin)
+       Base: Sentido do próximo (4 col) */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .key-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, var(--key-bg-2) 100%);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 800;
+      min-height: 48px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 0 0 1px var(--glass-outline),
+        0 3px 8px rgba(var(--accent-deep-rgb), 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+      transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .key-btn:hover {
+      background: #FFFFFF;
+    }
+
+    .key-btn:active {
+      transform: scale(0.96);
+    }
+
+    .key-op {
+      background: linear-gradient(160deg, var(--op-bg-1) 0%, var(--op-bg-2) 100%);
+      color: var(--accent-text);
+    }
+
+    .key-clear {
+      color: var(--loss-primary);
+    }
+
+    .key-btn.is-armed-danger {
+      background: linear-gradient(145deg, var(--loss-bright) 0%, var(--loss-primary) 100%);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.3);
+      font-size: 0.78rem;
+      letter-spacing: 0.01em;
+      padding: 4px 6px;
+      box-shadow: 0 5px 14px rgba(220, 38, 38, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .key-btn.is-armed-danger:hover {
+      background: linear-gradient(145deg, #E53232 0%, #B71C1C 100%);
+    }
+
+    .key-span-col {
+      grid-column: span 2;
+    }
+
+    .key-submit {
+      grid-row: span 2;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px 2px;
+      font-size: clamp(0.76rem, 2.2vw, 0.86rem);
+      color: var(--accent-on);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(145deg, var(--accent-primary) 0%, var(--accent-bright) 100%);
+      box-shadow: 0 6px 16px rgba(var(--accent-primary-rgb), 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .key-submit:hover {
+      background: linear-gradient(145deg, var(--accent-hover-start) 0%, var(--accent-hover-end) 100%);
+    }
+
+    .key-submit.is-loss {
+      background: linear-gradient(145deg, var(--loss-bright) 0%, var(--loss-primary) 100%);
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .key-submit.is-loss:hover {
+      background: linear-gradient(145deg, #E53232 0%, #B71C1C 100%);
+    }
+
+    .key-submit.is-next-mode {
+      font-size: clamp(0.72rem, 2.2vw, 0.84rem);
+      color: var(--accent-text);
+      border: 1.5px solid var(--accent-bright);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, var(--op-bg-1) 100%);
+      box-shadow: 0 4px 12px rgba(var(--accent-deep-rgb), 0.09), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .key-submit.is-next-mode:hover {
+      background: linear-gradient(160deg, #FFFFFF 0%, var(--key-hover-2) 100%);
+      border-color: var(--accent-deep);
+    }
+
+    .key-submit.is-next-mode.is-loss {
+      color: var(--loss-primary);
+      border-color: var(--loss-ring);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(254, 226, 226, 0.72) 100%);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .key-submit.is-next-mode.is-loss:hover {
+      background: linear-gradient(160deg, #FFFFFF 0%, rgba(254, 226, 226, 0.92) 100%);
+      border-color: var(--loss-primary);
+    }
+
+    .key-submit-arrow {
+      font-size: 1.05rem;
+      line-height: 1;
+      opacity: 0.92;
+    }
+
+    /* Seletor de sentido do avanço (Vertical / Horizontal) */
+    .next-row {
+      grid-column: 1 / -1;
+      display: flex;
+    }
+
+    .key-dir {
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 12px;
+      flex-direction: row;
+      gap: 6px;
+      border: 1.5px solid var(--table-border);
+      color: var(--accent-text);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, var(--key-bg-2) 100%);
+      box-shadow: 0 3px 8px rgba(var(--accent-deep-rgb), 0.05), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .key-dir:hover {
+      background: linear-gradient(160deg, #FFFFFF 0%, var(--dir-hover-2) 100%);
+      border-color: var(--accent-bright);
+    }
+
+    .key-dir.is-horizontal {
+      background: linear-gradient(160deg, rgba(var(--accent-bright-rgb), 0.14) 0%, rgba(var(--accent-primary-rgb), 0.09) 100%);
+      border-color: var(--accent-primary);
+      color: var(--accent-text);
+    }
+
+    .key-dir-prefix {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .key-dir-icon {
+      font-size: 1rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .key-dir-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+    }
+
+    .calc-tip {
+      margin: 0;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* =========================================================================
+       7. NOTIFICAÇÕES (TOAST)
+       ========================================================================= */
+    .toast-region {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: calc(100% - 24px);
+      max-width: 380px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--toast-bg);
+      color: var(--accent-on);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(var(--accent-deep-rgb), 0.28);
+      text-align: center;
+      animation: toastUp 0.2s var(--ease);
+    }
+
+    @keyframes toastUp {
+      from { opacity: 0; transform: translateY(8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra Superior -->
+    <header class="mirror-panel top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.7l5.4 5.4a7.6 7.6 0 1 1-10.8 0L12 2.7z" fill="var(--accent-on-soft)"/>
+            <path d="M9.6 13.8a3 3 0 0 0 2.4 2.2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Nuspalm</span>
+          <span class="brand-sub">Balanço Hídrico</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="btnColorMenu" class="btn-action btn-color-trigger" aria-expanded="false" aria-haspopup="dialog" aria-controls="colorPanel" title="Personalizar cor do aplicativo">
+          <span id="colorTriggerDot" class="color-dot" aria-hidden="true"></span>
+          <span>Cor</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Área Principal -->
+    <main class="main-grid">
+      <!-- ESQUERDA: Tabela de Turnos e Geral -->
+      <section class="mirror-panel" aria-label="Tabela de turnos e resumo geral">
+        <div class="table-banner">
+          <h1>CALCULADORA HÍDRICA</h1>
+        </div>
+
+        <div class="table-wrap">
+          <table class="hemo-table">
+            <thead>
+              <tr>
+                <th class="col-turn">TURNOS</th>
+                <th class="col-val">GANHOS</th>
+                <th class="col-val">PERDAS</th>
+                <th class="col-tot">TOTAL</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+            <tfoot id="tableFoot"></tfoot>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <div class="shift-controls">
+            <button type="button" id="btnAddShift" class="btn-action btn-shift-mod" title="Adicionar turno">+ Turno</button>
+            <button type="button" id="btnRemoveShift" class="btn-action btn-shift-mod" title="Remover último turno">− Turno</button>
+          </div>
+          <div class="table-icon-actions" role="group" aria-label="Ações da tabela">
+            <button type="button" id="btnUndo" class="btn-action btn-icon-sm" disabled title="Desfazer último lançamento (Ctrl+Z)" aria-label="Desfazer último lançamento">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7v6h6"/>
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+              </svg>
+            </button>
+            <button type="button" id="btnClearCell" class="btn-action btn-icon-sm btn-clear-cell" disabled title="Limpar célula selecionada" aria-label="Limpar célula selecionada">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3"/>
+                <path d="M9.5 9.5l5 5"/>
+                <path d="M14.5 9.5l-5 5"/>
+              </svg>
+            </button>
+            <button type="button" id="btnResetAll" class="btn-action btn-icon-sm btn-reset" title="Zerar todos os turnos" aria-label="Zerar todos os turnos">
+              <svg id="resetIconTrash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"/>
+                <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6"/>
+                <path d="M14 11v6"/>
+              </svg>
+              <svg id="resetIconConfirm" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DIREITA: Calculadora Espelhada -->
+      <aside class="mirror-panel calc-panel" aria-label="Calculadora hídrica">
+        <div class="calc-top">
+          <h2 class="calc-heading">Calculadora</h2>
+          <span id="targetPill" class="target-pill is-gain">Destino: Turno 1 · Ganhos</span>
+        </div>
+
+        <div>
+          <div class="selector-label">Turno</div>
+          <div id="turnPills" class="turn-pills" role="group" aria-label="Selecionar turno"></div>
+        </div>
+
+        <div>
+          <div class="selector-label">Tipo</div>
+          <div class="type-toggle" role="group" aria-label="Selecionar tipo de lançamento">
+            <button type="button" id="btnTypeGain" class="type-btn is-active-gain">+ Ganho</button>
+            <button type="button" id="btnTypeLoss" class="type-btn">− Perda</button>
+          </div>
+        </div>
+
+        <!-- Visor espelhado fixo com miniatura interativa da tabela -->
+        <div id="displayBox" class="display-box is-gain-mode">
+          <div class="mini-table-card" aria-label="Miniatura da tabela hídrica">
+            <button type="button" id="miniBanner" class="mini-banner" title="Toque para ir até a tabela completa">
+              HÍDRICA
+            </button>
+            <div id="miniScroll" class="mini-scroll">
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th class="mini-col-t">TURNO</th>
+                    <th class="mini-col-v">GANHOS</th>
+                    <th class="mini-col-v">PERDAS</th>
+                    <th class="mini-col-tot">TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody id="miniTableBody"></tbody>
+                <tfoot id="miniTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="display-main">
+            <div
+              id="exprDisplay"
+              class="expr-display tabular is-empty"
+              role="status"
+              aria-live="polite"
+              aria-label="Valor atual da calculadora"
+            >00</div>
+            <button type="button" id="previewBtn" class="preview-btn tabular is-empty" disabled>&nbsp;</button>
+          </div>
+        </div>
+
+        <!-- Teclado: C e Apagar (X) no topo | −, + e Próximo/Lançar à direita | Sentido embaixo -->
+        <div id="keypad" class="keypad" aria-label="Teclado numérico">
+          <button type="button" data-key="C" id="btnClearKey" class="key-btn key-op key-clear key-span-col" aria-label="Limpar visor (2x vazio limpa a tabela)" title="Limpar visor (2x com visor vazio limpa a tabela)">
+            <span id="clearKeyLabel">C</span>
+          </button>
+          <button type="button" data-key="BACK" id="btnBackKey" class="key-btn key-op key-span-col" aria-label="Apagar (2x vazio limpa a célula)" title="Apagar (2x com visor vazio limpa a célula)">
+            <svg id="backKeyIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+              <line x1="18" y1="9" x2="12" y2="15"/>
+              <line x1="12" y1="9" x2="18" y2="15"/>
+            </svg>
+            <span id="backKeyLabel" hidden>Limpar célula?</span>
+          </button>
+
+          <button type="button" data-key="7" class="key-btn tabular">7</button>
+          <button type="button" data-key="8" class="key-btn tabular">8</button>
+          <button type="button" data-key="9" class="key-btn tabular">9</button>
+          <button type="button" data-key="−" class="key-btn key-op" aria-label="Subtrair">−</button>
+
+          <button type="button" data-key="4" class="key-btn tabular">4</button>
+          <button type="button" data-key="5" class="key-btn tabular">5</button>
+          <button type="button" data-key="6" class="key-btn tabular">6</button>
+          <button type="button" data-key="+" class="key-btn key-op" aria-label="Somar">+</button>
+
+          <button type="button" data-key="1" class="key-btn tabular">1</button>
+          <button type="button" data-key="2" class="key-btn tabular">2</button>
+          <button type="button" data-key="3" class="key-btn tabular">3</button>
+          <button type="button" data-key="ENTER" id="btnEnterKey" class="key-btn key-submit is-next-mode" aria-label="Próximo">
+            <span id="enterKeyLabel">Próximo</span>
+            <span id="enterKeyIcon" class="key-submit-arrow" aria-hidden="true">↓</span>
+          </button>
+
+          <button type="button" data-key="0" class="key-btn key-span-col tabular">0</button>
+          <button type="button" data-key="," class="key-btn">,</button>
+
+          <div class="next-row">
+            <button type="button" id="btnNextDir" class="key-btn key-dir" aria-label="Alternar sentido do próximo">
+              <span class="key-dir-prefix">Sentido do próximo:</span>
+              <span id="nextDirIcon" class="key-dir-icon" aria-hidden="true">↓</span>
+              <span id="nextDirLabel" class="key-dir-label">Vertical</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="calc-tip">
+          Com o visor em <strong>00</strong>: <strong>Próximo</strong> avança, <strong>C</strong> 2× limpa a tabela e <strong>⌫</strong> 2× limpa a célula.
+        </p>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Painel Flutuante de Personalização de Cor -->
+  <div id="colorBackdrop" class="color-backdrop" hidden></div>
+  <div id="colorPanel" class="color-panel" role="dialog" aria-label="Personalizar cor do aplicativo" hidden>
+    <div class="color-panel-head">
+      <span class="color-panel-title">Cor do aplicativo</span>
+      <button type="button" id="btnCloseColor" class="color-close-btn" aria-label="Fechar">✕</button>
+    </div>
+
+    <div id="colorSwatches" class="color-swatches" role="group" aria-label="Cores prontas"></div>
+
+    <div class="color-custom-row">
+      <label class="color-native-label" for="inputCustomColor">
+        <input type="color" id="inputCustomColor" class="color-native-input" value="#006B47" />
+        <span>Escolher qualquer cor</span>
+      </label>
+      <span id="colorHexLabel" class="color-hex tabular">#006B47</span>
+    </div>
+
+    <button type="button" id="btnResetColor" class="btn-action color-reset-btn">
+      Restaurar cor padrão
+    </button>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. CONSTANTES, TEMA E FORMATAÇÃO NUMÉRICA (pt-BR)
+         ======================================================================= */
+      const STORAGE_KEY = 'nuspalm_calc_v1';
+      const LEGACY_STORAGE_KEY = 'hrsc_calc_hemodinamica_v4';
+      const DEFAULT_COLOR = '#006B47';
+      const PRESET_COLORS = [
+        { name: 'Esmeralda', hex: '#006B47' },
+        { name: 'Azul Oceano', hex: '#0B63A3' },
+        { name: 'Petróleo', hex: '#0E7490' },
+        { name: 'Índigo', hex: '#4338CA' },
+        { name: 'Violeta', hex: '#7C3AED' },
+        { name: 'Rosa Vinho', hex: '#BE185D' },
+        { name: 'Cobre', hex: '#B45309' },
+        { name: 'Grafite', hex: '#334155' }
+      ];
+      const DEFAULT_SHIFT_COUNT = 4;
+      const MIN_SHIFTS = 1;
+      const MAX_SHIFTS = 12;
+      const MAX_UNDO = 50;
+
+      const br2 = new Intl.NumberFormat('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const THEME_CSS_VARS = [
+        '--accent-deep', '--accent-primary', '--accent-bright', '--accent-text',
+        '--accent-hover-start', '--accent-hover-end', '--accent-on', '--accent-on-soft',
+        '--accent-on-pill-bg', '--accent-on-pill-border',
+        '--accent-deep-rgb', '--accent-primary-rgb', '--accent-bright-rgb', '--accent-glow-rgb',
+        '--bg-base', '--bg-stop-1', '--bg-stop-2', '--bg-stop-3',
+        '--surface-mint', '--surface-mint-light', '--op-bg-1', '--op-bg-2',
+        '--key-bg-2', '--key-hover-2', '--dir-hover-2',
+        '--mini-bg-1', '--mini-bg-2', '--mini-head', '--mini-foot', '--toast-bg',
+        '--text-primary', '--text-secondary', '--text-muted',
+        '--gain-soft', '--gain-ring', '--glass-bg', '--glass-outline', '--glass-shadow',
+        '--table-border', '--table-subhead', '--table-even', '--table-hover', '--table-geral'
+      ];
+
+      function round2(n) {
+        const num = Number(n);
+        if (!Number.isFinite(num)) return 0;
+        const r = Math.round((num + (num >= 0 ? Number.EPSILON : -Number.EPSILON)) * 100) / 100;
+        return Object.is(r, -0) ? 0 : r;
+      }
+
+      function normalizeHex(raw) {
+        if (typeof raw !== 'string') return DEFAULT_COLOR;
+        const trimmed = raw.trim().toUpperCase();
+        if (/^#[0-9A-F]{6}$/.test(trimmed)) return trimmed;
+        return DEFAULT_COLOR;
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.slice(1);
+        return {
+          r: parseInt(clean.slice(0, 2), 16),
+          g: parseInt(clean.slice(2, 4), 16),
+          b: parseInt(clean.slice(4, 6), 16)
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        function to2(v) {
+          return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+        }
+        return ('#' + to2(r) + to2(g) + to2(b)).toUpperCase();
+      }
+
+      function rgbToHsl(r, g, b) {
+        const rn = r / 255;
+        const gn = g / 255;
+        const bn = b / 255;
+        const max = Math.max(rn, gn, bn);
+        const min = Math.min(rn, gn, bn);
+        let h = 0;
+        let s = 0;
+        const l = (max + min) / 2;
+
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          if (max === rn) h = ((gn - bn) / d) + (gn < bn ? 6 : 0);
+          else if (max === gn) h = ((bn - rn) / d) + 2;
+          else h = ((rn - gn) / d) + 4;
+          h *= 60;
+        }
+        return { h: h, s: s * 100, l: l * 100 };
+      }
+
+      function hslToRgb(h, s, l) {
+        const hn = ((h % 360) + 360) % 360;
+        const sn = Math.max(0, Math.min(100, s)) / 100;
+        const ln = Math.max(0, Math.min(100, l)) / 100;
+        const c = (1 - Math.abs(2 * ln - 1)) * sn;
+        const x = c * (1 - Math.abs(((hn / 60) % 2) - 1));
+        const m = ln - c / 2;
+        let r1 = 0, g1 = 0, b1 = 0;
+        if (hn < 60) { r1 = c; g1 = x; }
+        else if (hn < 120) { r1 = x; g1 = c; }
+        else if (hn < 180) { g1 = c; b1 = x; }
+        else if (hn < 240) { g1 = x; b1 = c; }
+        else if (hn < 300) { r1 = x; b1 = c; }
+        else { r1 = c; b1 = x; }
+        return {
+          r: Math.round((r1 + m) * 255),
+          g: Math.round((g1 + m) * 255),
+          b: Math.round((b1 + m) * 255)
+        };
+      }
+
+      function hslHex(h, s, l) {
+        const c = hslToRgb(h, s, l);
+        return rgbToHex(c.r, c.g, c.b);
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function relativeLuminance(rgb) {
+        function lin(channel) {
+          const v = channel / 255;
+          return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * lin(rgb.r) + 0.7152 * lin(rgb.g) + 0.0722 * lin(rgb.b);
+      }
+
+      function applyThemeColor(rawHex) {
+        const hex = normalizeHex(rawHex);
+        const root = document.documentElement.style;
+
+        // Mantém o tema padrão idêntico ao :root
+        if (hex === DEFAULT_COLOR) {
+          for (let i = 0; i < THEME_CSS_VARS.length; i++) {
+            root.removeProperty(THEME_CSS_VARS[i]);
+          }
+          return DEFAULT_COLOR;
+        }
+
+        const p = hexToRgb(hex);
+        const hsl = rgbToHsl(p.r, p.g, p.b);
+        const deep = hslToRgb(hsl.h, clamp(hsl.s, 0, 95), clamp(hsl.l - 12, 10, 50));
+        const bright = hslToRgb(hsl.h, clamp(hsl.s, 0, 95), clamp(hsl.l + 9, 20, 62));
+        const hoverStart = hslToRgb(hsl.h, clamp(hsl.s, 0, 95), clamp(hsl.l + 4, 15, 58));
+        const hoverEnd = hslToRgb(hsl.h, clamp(hsl.s, 0, 95), clamp(hsl.l + 14, 24, 66));
+        const glow = hslToRgb(hsl.h, clamp(hsl.s, 0, 92), clamp(hsl.l + 18, 35, 68));
+        const textAcc = hslHex(hsl.h, clamp(hsl.s, 0, 88), clamp(hsl.l, 16, 36));
+
+        const avgLum = (relativeLuminance(p) + relativeLuminance(bright)) / 2;
+        const useDarkText = avgLum > 0.40;
+        const softS = Math.min(hsl.s, 28);
+
+        const bg1 = hslHex(hsl.h, softS * 0.9, 97);
+        const bg2 = hslHex(hsl.h, softS * 0.85, 92);
+        const bg3 = hslHex(hsl.h, softS * 0.85, 89);
+        const bg1Rgb = hexToRgb(bg1);
+        const mini2 = hslToRgb(hsl.h, softS * 0.8, 93);
+        const key2 = hslToRgb(hsl.h, softS * 0.85, 94);
+
+        const pRgb = p.r + ', ' + p.g + ', ' + p.b;
+        const dRgb = deep.r + ', ' + deep.g + ', ' + deep.b;
+        const bRgb = bright.r + ', ' + bright.g + ', ' + bright.b;
+        const gRgb = glow.r + ', ' + glow.g + ', ' + glow.b;
+
+        root.setProperty('--accent-deep', rgbToHex(deep.r, deep.g, deep.b));
+        root.setProperty('--accent-primary', hex);
+        root.setProperty('--accent-bright', rgbToHex(bright.r, bright.g, bright.b));
+        root.setProperty('--accent-text', textAcc);
+        root.setProperty('--accent-hover-start', rgbToHex(hoverStart.r, hoverStart.g, hoverStart.b));
+        root.setProperty('--accent-hover-end', rgbToHex(hoverEnd.r, hoverEnd.g, hoverEnd.b));
+
+        root.setProperty('--accent-on', useDarkText ? '#0F172A' : '#FFFFFF');
+        root.setProperty('--accent-on-soft', useDarkText ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.22)');
+        root.setProperty('--accent-on-pill-bg', useDarkText ? 'rgba(15, 23, 42, 0.10)' : 'rgba(255, 255, 255, 0.18)');
+        root.setProperty('--accent-on-pill-border', useDarkText ? 'rgba(15, 23, 42, 0.26)' : 'rgba(255, 255, 255, 0.38)');
+
+        root.setProperty('--accent-deep-rgb', dRgb);
+        root.setProperty('--accent-primary-rgb', pRgb);
+        root.setProperty('--accent-bright-rgb', bRgb);
+        root.setProperty('--accent-glow-rgb', gRgb);
+
+        root.setProperty('--bg-base', bg2);
+        root.setProperty('--bg-stop-1', bg1);
+        root.setProperty('--bg-stop-2', bg2);
+        root.setProperty('--bg-stop-3', bg3);
+
+        root.setProperty('--surface-mint', hslHex(hsl.h, softS * 0.85, 95));
+        root.setProperty('--surface-mint-light', bg1);
+        root.setProperty('--op-bg-1', hslHex(hsl.h, softS * 0.9, 92));
+        root.setProperty('--op-bg-2', hslHex(hsl.h, softS * 0.9, 86));
+        root.setProperty('--key-bg-2', 'rgba(' + key2.r + ', ' + key2.g + ', ' + key2.b + ', 0.86)');
+        root.setProperty('--key-hover-2', hslHex(hsl.h, softS * 0.9, 90));
+        root.setProperty('--dir-hover-2', hslHex(hsl.h, softS * 0.9, 91));
+        root.setProperty('--mini-bg-1', 'rgba(' + bg1Rgb.r + ', ' + bg1Rgb.g + ', ' + bg1Rgb.b + ', 0.96)');
+        root.setProperty('--mini-bg-2', 'rgba(' + mini2.r + ', ' + mini2.g + ', ' + mini2.b + ', 0.92)');
+        root.setProperty('--mini-head', hslHex(hsl.h, softS * 0.9, 91));
+        root.setProperty('--mini-foot', hslHex(hsl.h, softS * 0.9, 89));
+        root.setProperty('--toast-bg', useDarkText
+          ? 'rgba(' + pRgb + ', 0.96)'
+          : 'rgba(' + dRgb + ', 0.95)');
+
+        root.setProperty('--text-primary', hslHex(hsl.h, Math.min(hsl.s, 30), 12));
+        root.setProperty('--text-secondary', hslHex(hsl.h, Math.min(hsl.s, 22), 28));
+        root.setProperty('--text-muted', hslHex(hsl.h, Math.min(hsl.s, 18), 44));
+
+        root.setProperty('--gain-soft', 'rgba(' + bRgb + ', 0.11)');
+        root.setProperty('--gain-ring', rgbToHex(bright.r, bright.g, bright.b));
+        root.setProperty('--glass-bg', 'linear-gradient(140deg, rgba(255, 255, 255, 0.86) 0%, rgba(' + bg1Rgb.r + ', ' + bg1Rgb.g + ', ' + bg1Rgb.b + ', 0.68) 52%, rgba(' + mini2.r + ', ' + mini2.g + ', ' + mini2.b + ', 0.80) 100%)');
+        root.setProperty('--glass-outline', 'rgba(' + pRgb + ', 0.15)');
+        root.setProperty('--glass-shadow',
+          '0 0 0 1px rgba(' + pRgb + ', 0.15), ' +
+          '0 18px 42px rgba(' + dRgb + ', 0.09), ' +
+          '0 4px 12px rgba(' + dRgb + ', 0.04), ' +
+          'inset 0 1px 0 rgba(255, 255, 255, 0.96), ' +
+          'inset 1px 0 0 rgba(255, 255, 255, 0.72)');
+
+        root.setProperty('--table-border', 'rgba(' + pRgb + ', 0.14)');
+        root.setProperty('--table-subhead', 'rgba(' + bRgb + ', 0.08)');
+        root.setProperty('--table-even', 'rgba(255, 255, 255, 0.44)');
+        root.setProperty('--table-hover', 'rgba(' + bRgb + ', 0.05)');
+        root.setProperty('--table-geral', 'rgba(' + pRgb + ', 0.08)');
+
+        return hex;
+      }
+
+      function fmtBR(n) {
+        return br2.format(round2(n));
+      }
+
+      // Número compacto para subtítulo e miniatura: omite ",00" em inteiros
+      function fmtCompact(n) {
+        const r = round2(n);
+        if (Math.abs(r) < 1e-9) return '0';
+        if (Number.isInteger(r)) return String(r);
+        return r.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+      }
+
+      function sumList(arr) {
+        let total = 0;
+        for (let i = 0; i < arr.length; i++) {
+          total += Number(arr[i]) || 0;
+        }
+        return round2(total);
+      }
+
+      function escapeHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      /* =======================================================================
+         2. PARSER ARITMÉTICO SEGURO (SEM eval / SEM new Function)
+         Suporta: +, -, −, sinais unários, parênteses, vírgula/ponto decimal.
+         ======================================================================= */
+      function parseExpression(raw) {
+        if (typeof raw !== 'string') return { ok: false, empty: true, value: 0 };
+
+        let s = raw.split('=')[0]
+          .replace(/−/g, '-')
+          .replace(/,/g, '.')
+          .replace(/\s+/g, '');
+
+        if (!s) return { ok: false, empty: true, value: 0 };
+        if (/[^0-9.+\-()]/.test(s)) return { ok: false, empty: false, value: 0 };
+
+        // Ignora operadores pendentes enquanto o usuário ainda digita
+        s = s.replace(/[+\-.]+$/g, '');
+        if (!s) return { ok: false, empty: true, value: 0 };
+
+        let pos = 0;
+        const len = s.length;
+
+        function peek() { return pos < len ? s[pos] : ''; }
+        function consume() { return s[pos++]; }
+
+        function parseAddSub() {
+          let left = parseUnary();
+          if (left === null) return null;
+          while (peek() === '+' || peek() === '-') {
+            const op = consume();
+            const right = parseUnary();
+            if (right === null) return null;
+            left = op === '+' ? left + right : left - right;
+          }
+          return left;
+        }
+
+        function parseUnary() {
+          if (peek() === '+') {
+            consume();
+            return parseUnary();
+          }
+          if (peek() === '-') {
+            consume();
+            const val = parseUnary();
+            return val === null ? null : -val;
+          }
+          return parsePrimary();
+        }
+
+        function parsePrimary() {
+          if (peek() === '(') {
+            consume();
+            const inside = parseAddSub();
+            if (inside === null || peek() !== ')') return null;
+            consume();
+            return inside;
+          }
+          return parseNumber();
+        }
+
+        function parseNumber() {
+          const start = pos;
+          let dotCount = 0;
+          let digitCount = 0;
+          while (pos < len) {
+            const ch = s[pos];
+            if (ch >= '0' && ch <= '9') {
+              digitCount++;
+              pos++;
+            } else if (ch === '.') {
+              dotCount++;
+              if (dotCount > 1) return null;
+              pos++;
+            } else {
+              break;
+            }
+          }
+          if (digitCount === 0 || pos === start) return null;
+          const num = Number(s.slice(start, pos));
+          return Number.isFinite(num) ? num : null;
+        }
+
+        const result = parseAddSub();
+        if (result === null || pos !== len || !Number.isFinite(result)) {
+          return { ok: false, empty: false, value: 0 };
+        }
+        return { ok: true, empty: false, value: round2(result) };
+      }
+
+      /* =======================================================================
+         3. ESTADO, VALIDAÇÃO E PERSISTÊNCIA SEGURA EM localStorage
+         ======================================================================= */
+      function createShift(id) {
+        return { id: id, ganhos: [], perdas: [] };
+      }
+
+      function createDefaultState() {
+        const shifts = [];
+        for (let i = 1; i <= DEFAULT_SHIFT_COUNT; i++) {
+          shifts.push(createShift(i));
+        }
+        return {
+          shifts: shifts,
+          selShift: 1,
+          selType: 'ganhos',
+          nextDir: 'vertical',
+          themeColor: DEFAULT_COLOR
+        };
+      }
+
+      function sanitizeNumberArray(arr) {
+        if (!Array.isArray(arr)) return [];
+        const out = [];
+        for (let i = 0; i < arr.length; i++) {
+          const n = Number(arr[i]);
+          if (Number.isFinite(n)) out.push(round2(n));
+        }
+        return out;
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.shifts) || parsed.shifts.length < MIN_SHIFTS) {
+            return createDefaultState();
+          }
+
+          const shifts = parsed.shifts.slice(0, MAX_SHIFTS).map(function (item, idx) {
+            return {
+              id: idx + 1,
+              ganhos: item ? sanitizeNumberArray(item.ganhos) : [],
+              perdas: item ? sanitizeNumberArray(item.perdas) : []
+            };
+          });
+
+          const rawShift = Number(parsed.selShift);
+          const selShift = (Number.isInteger(rawShift) && rawShift >= 1 && rawShift <= shifts.length) ? rawShift : 1;
+          const selType = parsed.selType === 'perdas' ? 'perdas' : 'ganhos';
+          const nextDir = parsed.nextDir === 'horizontal' ? 'horizontal' : 'vertical';
+          const themeColor = normalizeHex(parsed.themeColor);
+
+          return { shifts: shifts, selShift: selShift, selType: selType, nextDir: nextDir, themeColor: themeColor };
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState(stateObj) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
+        } catch (err) {
+          // Ignora bloqueio de armazenamento em iframes restritos
+        }
+      }
+
+      function cloneState(stateObj) {
+        return {
+          selShift: stateObj.selShift,
+          selType: stateObj.selType,
+          nextDir: stateObj.nextDir === 'horizontal' ? 'horizontal' : 'vertical',
+          themeColor: normalizeHex(stateObj.themeColor),
+          shifts: stateObj.shifts.map(function (s) {
+            return {
+              id: s.id,
+              ganhos: s.ganhos.slice(),
+              perdas: s.perdas.slice()
+            };
+          })
+        };
+      }
+
+      /* =======================================================================
+         4. FORMATAÇÃO DO SUBTÍTULO ACUMULADO (EX.: 20+10, 30+5)
+         ======================================================================= */
+      function formatCellSubtitle(entries) {
+        if (!Array.isArray(entries) || entries.length < 2) return '';
+        const prevSum = sumList(entries.slice(0, entries.length - 1));
+        const last = round2(entries[entries.length - 1]);
+        if (last < 0) {
+          return fmtCompact(prevSum) + '−' + fmtCompact(Math.abs(last));
+        }
+        return fmtCompact(prevSum) + '+' + fmtCompact(last);
+      }
+
+      function formatCellTooltip(entries) {
+        if (!Array.isArray(entries) || entries.length === 0) return 'Clique para selecionar';
+        const parts = entries.map(function (v, idx) {
+          const r = round2(v);
+          if (idx === 0) return fmtCompact(r);
+          return r < 0 ? '−' + fmtCompact(Math.abs(r)) : '+' + fmtCompact(r);
+        });
+        return 'Lançamentos: ' + parts.join(' → ');
+      }
+
+      /* =======================================================================
+         5. INICIALIZAÇÃO E CONTROLADOR DA INTERFACE
+         ======================================================================= */
+      function init() {
+        let state = loadState();
+        let undoStack = [];
+        let currentExpr = '';
+        let pulseCell = null;
+        let resetArmTimer = null;
+        let calcArmMode = null; // 'table' | 'cell' | null
+        let calcArmTimer = null;
+
+        const el = {
+          btnColorMenu: document.getElementById('btnColorMenu'),
+          colorTriggerDot: document.getElementById('colorTriggerDot'),
+          colorBackdrop: document.getElementById('colorBackdrop'),
+          colorPanel: document.getElementById('colorPanel'),
+          btnCloseColor: document.getElementById('btnCloseColor'),
+          colorSwatches: document.getElementById('colorSwatches'),
+          inputCustomColor: document.getElementById('inputCustomColor'),
+          colorHexLabel: document.getElementById('colorHexLabel'),
+          btnResetColor: document.getElementById('btnResetColor'),
+          btnUndo: document.getElementById('btnUndo'),
+          btnResetAll: document.getElementById('btnResetAll'),
+          resetIconTrash: document.getElementById('resetIconTrash'),
+          resetIconConfirm: document.getElementById('resetIconConfirm'),
+          tableBody: document.getElementById('tableBody'),
+          tableFoot: document.getElementById('tableFoot'),
+          btnAddShift: document.getElementById('btnAddShift'),
+          btnRemoveShift: document.getElementById('btnRemoveShift'),
+          btnClearCell: document.getElementById('btnClearCell'),
+          targetPill: document.getElementById('targetPill'),
+          turnPills: document.getElementById('turnPills'),
+          btnTypeGain: document.getElementById('btnTypeGain'),
+          btnTypeLoss: document.getElementById('btnTypeLoss'),
+          displayBox: document.getElementById('displayBox'),
+          miniBanner: document.getElementById('miniBanner'),
+          miniScroll: document.getElementById('miniScroll'),
+          miniTableBody: document.getElementById('miniTableBody'),
+          miniTableFoot: document.getElementById('miniTableFoot'),
+          exprDisplay: document.getElementById('exprDisplay'),
+          previewBtn: document.getElementById('previewBtn'),
+          keypad: document.getElementById('keypad'),
+          btnEnterKey: document.getElementById('btnEnterKey'),
+          enterKeyLabel: document.getElementById('enterKeyLabel'),
+          enterKeyIcon: document.getElementById('enterKeyIcon'),
+          btnClearKey: document.getElementById('btnClearKey'),
+          clearKeyLabel: document.getElementById('clearKeyLabel'),
+          btnBackKey: document.getElementById('btnBackKey'),
+          backKeyIcon: document.getElementById('backKeyIcon'),
+          backKeyLabel: document.getElementById('backKeyLabel'),
+          btnNextDir: document.getElementById('btnNextDir'),
+          nextDirIcon: document.getElementById('nextDirIcon'),
+          nextDirLabel: document.getElementById('nextDirLabel'),
+          toastRegion: document.getElementById('toastRegion')
+        };
+
+        // Monta as opções de cores prontas uma única vez
+        el.colorSwatches.innerHTML = PRESET_COLORS.map(function (preset) {
+          return '<button type="button" class="color-swatch" data-swatch-hex="' + preset.hex + '" ' +
+            'style="background:' + preset.hex + ';color:#FFFFFF;" ' +
+            'title="' + escapeHtml(preset.name) + '" aria-label="' + escapeHtml(preset.name) + '"></button>';
+        }).join('');
+
+        function getShift(id) {
+          for (let i = 0; i < state.shifts.length; i++) {
+            if (state.shifts[i].id === id) return state.shifts[i];
+          }
+          return state.shifts[0];
+        }
+
+        function disarmReset() {
+          if (resetArmTimer) {
+            window.clearTimeout(resetArmTimer);
+            resetArmTimer = null;
+          }
+          el.btnResetAll.dataset.armed = '0';
+          el.btnResetAll.classList.remove('is-armed');
+          el.btnResetAll.title = 'Zerar todos os turnos';
+          el.btnResetAll.setAttribute('aria-label', 'Zerar todos os turnos');
+          el.resetIconTrash.hidden = false;
+          el.resetIconConfirm.hidden = true;
+        }
+
+        function disarmCalcClear() {
+          if (calcArmTimer) {
+            window.clearTimeout(calcArmTimer);
+            calcArmTimer = null;
+          }
+          calcArmMode = null;
+          el.btnClearKey.classList.remove('is-armed-danger');
+          el.clearKeyLabel.textContent = 'C';
+          el.btnBackKey.classList.remove('is-armed-danger');
+          el.backKeyIcon.hidden = false;
+          el.backKeyLabel.hidden = true;
+        }
+
+        function armCalcClear(mode) {
+          disarmCalcClear();
+          calcArmMode = mode;
+          if (mode === 'table') {
+            el.btnClearKey.classList.add('is-armed-danger');
+            el.clearKeyLabel.textContent = 'Limpar tabela?';
+          } else if (mode === 'cell') {
+            el.btnBackKey.classList.add('is-armed-danger');
+            el.backKeyIcon.hidden = true;
+            el.backKeyLabel.hidden = false;
+          }
+          calcArmTimer = window.setTimeout(disarmCalcClear, 1200);
+        }
+
+        function hasAnyTableValue() {
+          for (let i = 0; i < state.shifts.length; i++) {
+            if (state.shifts[i].ganhos.length > 0 || state.shifts[i].perdas.length > 0) {
+              return true;
+            }
+          }
+          return false;
+        }
+
+        function clearTableValues() {
+          if (!hasAnyTableValue()) {
+            return;
+          }
+          pushUndo();
+          for (let i = 0; i < state.shifts.length; i++) {
+            state.shifts[i].ganhos = [];
+            state.shifts[i].perdas = [];
+          }
+          currentExpr = '';
+          saveState(state);
+          renderAll();
+        }
+
+        function clearSelectedCell() {
+          const sh = getShift(state.selShift);
+          if (sh[state.selType].length === 0) {
+            return;
+          }
+          pushUndo();
+          sh[state.selType] = [];
+          saveState(state);
+          renderAll();
+        }
+
+        function renderColorUI() {
+          const applied = applyThemeColor(state.themeColor);
+          state.themeColor = applied;
+          el.colorTriggerDot.style.background = applied;
+          el.inputCustomColor.value = applied;
+          el.colorHexLabel.textContent = applied;
+          el.btnResetColor.disabled = applied === DEFAULT_COLOR;
+
+          const swatches = el.colorSwatches.querySelectorAll('.color-swatch');
+          for (let i = 0; i < swatches.length; i++) {
+            const btn = swatches[i];
+            const isMatch = btn.getAttribute('data-swatch-hex') === applied;
+            btn.classList.toggle('is-active', isMatch);
+            btn.textContent = isMatch ? '✓' : '';
+          }
+        }
+
+        function openColorPanel() {
+          el.colorBackdrop.hidden = false;
+          el.colorPanel.hidden = false;
+          el.btnColorMenu.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeColorPanel() {
+          el.colorBackdrop.hidden = true;
+          el.colorPanel.hidden = true;
+          el.btnColorMenu.setAttribute('aria-expanded', 'false');
+        }
+
+        function setThemeColor(hex) {
+          state.themeColor = normalizeHex(hex);
+          saveState(state);
+          renderColorUI();
+        }
+
+        function pushUndo() {
+          undoStack.push(cloneState(state));
+          if (undoStack.length > MAX_UNDO) undoStack.shift();
+        }
+
+        function showToast(msg) {
+          const div = document.createElement('div');
+          div.className = 'toast';
+          div.textContent = msg;
+          el.toastRegion.appendChild(div);
+          window.setTimeout(function () {
+            div.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
+            div.style.opacity = '0';
+            div.style.transform = 'translateY(6px)';
+            window.setTimeout(function () { div.remove(); }, 240);
+          }, 2200);
+        }
+
+        function shakeDisplay() {
+          el.displayBox.classList.remove('shake');
+          void el.displayBox.offsetWidth;
+          el.displayBox.classList.add('shake');
+        }
+
+        function getNextTarget() {
+          let idx = state.shifts.findIndex(function (s) { return s.id === state.selShift; });
+          if (idx === -1) idx = 0;
+
+          if (state.nextDir === 'horizontal') {
+            if (state.selType === 'ganhos') {
+              return { shiftId: state.shifts[idx].id, type: 'perdas' };
+            }
+            const nextIdx = (idx + 1) % state.shifts.length;
+            return { shiftId: state.shifts[nextIdx].id, type: 'ganhos' };
+          }
+
+          if (idx < state.shifts.length - 1) {
+            return { shiftId: state.shifts[idx + 1].id, type: state.selType };
+          }
+          return {
+            shiftId: state.shifts[0].id,
+            type: state.selType === 'ganhos' ? 'perdas' : 'ganhos'
+          };
+        }
+
+        /* -------------------------------------------------------------------
+           FORMATAÇÃO COMPACTA E ROLAGEM DA MINIATURA
+           ------------------------------------------------------------------- */
+        function fmtMini(n) {
+          const r = round2(n);
+          if (Math.abs(r) < 1e-9) return '0';
+          return r < 0 ? '−' + fmtCompact(Math.abs(r)) : fmtCompact(r);
+        }
+
+        function scrollMiniToSelected() {
+          if (!el.miniScroll || !el.miniTableBody) return;
+          const activeRow = el.miniTableBody.querySelector('tr[data-mini-row="' + state.selShift + '"]');
+          if (!activeRow) return;
+          const theadEl = el.miniScroll.querySelector('thead');
+          const tfootEl = el.miniScroll.querySelector('tfoot');
+          const headH = theadEl ? theadEl.offsetHeight : 16;
+          const footH = tfootEl ? tfootEl.offsetHeight : 17;
+          const rowTop = activeRow.offsetTop;
+          const rowBottom = rowTop + activeRow.offsetHeight;
+          const viewTop = el.miniScroll.scrollTop + headH;
+          const viewBottom = el.miniScroll.scrollTop + el.miniScroll.clientHeight - footH;
+          if (rowTop < viewTop) {
+            el.miniScroll.scrollTop = Math.max(0, rowTop - headH);
+          } else if (rowBottom > viewBottom) {
+            el.miniScroll.scrollTop = Math.max(0, rowBottom - el.miniScroll.clientHeight + footH);
+          }
+        }
+
+        /* -------------------------------------------------------------------
+           RENDERIZAÇÃO DA TABELA PRINCIPAL E DA MINIATURA
+           ------------------------------------------------------------------- */
+        function renderTable() {
+          let totalGainsAll = 0;
+          let totalLossesAll = 0;
+          let anyGain = false;
+          let anyLoss = false;
+          const miniRows = [];
+
+          const rowsHtml = state.shifts.map(function (sh) {
+            const hasG = sh.ganhos.length > 0;
+            const hasL = sh.perdas.length > 0;
+            const sumG = hasG ? sumList(sh.ganhos) : 0;
+            const sumL = hasL ? sumList(sh.perdas) : 0;
+
+            if (hasG) { anyGain = true; totalGainsAll += sumG; }
+            if (hasL) { anyLoss = true; totalLossesAll += sumL; }
+
+            const rowTot = round2(sumG - sumL);
+            const hasRow = hasG || hasL;
+
+            const selG = state.selShift === sh.id && state.selType === 'ganhos';
+            const selL = state.selShift === sh.id && state.selType === 'perdas';
+            const pulseG = pulseCell === (sh.id + ':ganhos') ? ' pulse-gain' : '';
+            const pulseL = pulseCell === (sh.id + ':perdas') ? ' pulse-loss' : '';
+
+            const subG = formatCellSubtitle(sh.ganhos);
+            const subL = formatCellSubtitle(sh.perdas);
+            const tipG = escapeHtml(formatCellTooltip(sh.ganhos));
+            const tipL = escapeHtml(formatCellTooltip(sh.perdas));
+
+            let totClass = 'cell-total is-dash';
+            let miniTotClass = 'mini-tot is-dash';
+            let totText = '—';
+            let miniTotText = '—';
+            if (hasRow) {
+              totText = fmtBR(rowTot);
+              miniTotText = fmtMini(rowTot);
+              if (rowTot > 0) {
+                totClass = 'cell-total is-pos';
+                miniTotClass = 'mini-tot is-pos';
+              } else if (rowTot < 0) {
+                totClass = 'cell-total is-neg';
+                miniTotClass = 'mini-tot is-neg';
+              } else {
+                totClass = 'cell-total is-zero';
+                miniTotClass = 'mini-tot is-zero';
+              }
+            }
+
+            miniRows.push(
+              '<tr data-mini-row="' + sh.id + '">' +
+                '<td class="mini-turn tabular">' + sh.id + '</td>' +
+                '<td>' +
+                  '<button type="button" class="mini-cell-btn tabular' + (hasG ? '' : ' is-dash') + (selG ? ' is-selected-gain' : '') + pulseG + '" ' +
+                    'data-shift="' + sh.id + '" data-type="ganhos" title="Turno ' + sh.id + ' · Ganhos">' +
+                    (hasG ? fmtMini(sumG) : '—') +
+                  '</button>' +
+                '</td>' +
+                '<td>' +
+                  '<button type="button" class="mini-cell-btn tabular' + (hasL ? '' : ' is-dash') + (selL ? ' is-selected-loss' : '') + pulseL + '" ' +
+                    'data-shift="' + sh.id + '" data-type="perdas" title="Turno ' + sh.id + ' · Perdas">' +
+                    (hasL ? fmtMini(sumL) : '—') +
+                  '</button>' +
+                '</td>' +
+                '<td class="' + miniTotClass + ' tabular">' + miniTotText + '</td>' +
+              '</tr>'
+            );
+
+            return (
+              '<tr>' +
+                '<td class="cell-turn tabular">' + sh.id + '</td>' +
+                '<td>' +
+                  '<button type="button" class="cell-btn' + (selG ? ' is-selected-gain' : '') + pulseG + '" ' +
+                    'data-shift="' + sh.id + '" data-type="ganhos" title="' + tipG + '">' +
+                    (hasG
+                      ? '<span class="cell-val tabular">' + fmtBR(sumG) + '</span>' +
+                        (subG ? '<span class="cell-subtitle tabular">' + escapeHtml(subG) + '</span>' : '')
+                      : '<span class="cell-val is-dash">—</span>') +
+                  '</button>' +
+                '</td>' +
+                '<td>' +
+                  '<button type="button" class="cell-btn' + (selL ? ' is-selected-loss' : '') + pulseL + '" ' +
+                    'data-shift="' + sh.id + '" data-type="perdas" title="' + tipL + '">' +
+                    (hasL
+                      ? '<span class="cell-val tabular">' + fmtBR(sumL) + '</span>' +
+                        (subL ? '<span class="cell-subtitle tabular">' + escapeHtml(subL) + '</span>' : '')
+                      : '<span class="cell-val is-dash">—</span>') +
+                  '</button>' +
+                '</td>' +
+                '<td class="' + totClass + ' tabular">' + totText + '</td>' +
+              '</tr>'
+            );
+          }).join('');
+
+          el.tableBody.innerHTML = rowsHtml;
+
+          const netAll = round2(totalGainsAll - totalLossesAll);
+          const anyAll = anyGain || anyLoss;
+          const displayLoss = round2(-totalLossesAll);
+
+          let netClass = 'geral-dash';
+          let miniNetClass = 'mini-geral-dash';
+          if (anyAll) {
+            if (netAll > 0) {
+              netClass = 'geral-tot is-pos';
+              miniNetClass = 'mini-geral-tot is-pos';
+            } else if (netAll < 0) {
+              netClass = 'geral-tot is-neg';
+              miniNetClass = 'mini-geral-tot is-neg';
+            } else {
+              netClass = 'geral-tot is-zero';
+              miniNetClass = 'mini-geral-tot is-zero';
+            }
+          }
+
+          el.tableFoot.innerHTML =
+            '<tr>' +
+              '<td class="geral-label">GERAL</td>' +
+              '<td class="' + (anyGain ? 'geral-gain' : 'geral-dash') + ' tabular">' + (anyGain ? fmtBR(totalGainsAll) : '—') + '</td>' +
+              '<td class="' + (anyLoss ? 'geral-loss' : 'geral-dash') + ' tabular">' + (anyLoss ? fmtBR(displayLoss) : '—') + '</td>' +
+              '<td class="' + netClass + ' tabular">' + (anyAll ? fmtBR(netAll) : '—') + '</td>' +
+            '</tr>';
+
+          if (el.miniTableBody && el.miniTableFoot) {
+            el.miniTableBody.innerHTML = miniRows.join('');
+            el.miniTableFoot.innerHTML =
+              '<tr>' +
+                '<td class="mini-geral-lbl">GERAL</td>' +
+                '<td class="' + (anyGain ? 'mini-geral-gain' : 'mini-geral-dash') + ' tabular">' + (anyGain ? fmtMini(totalGainsAll) : '—') + '</td>' +
+                '<td class="' + (anyLoss ? 'mini-geral-loss' : 'mini-geral-dash') + ' tabular">' + (anyLoss ? fmtMini(displayLoss) : '—') + '</td>' +
+                '<td class="' + miniNetClass + ' tabular">' + (anyAll ? fmtMini(netAll) : '—') + '</td>' +
+              '</tr>';
+            scrollMiniToSelected();
+          }
+
+          // Consome o pulso após renderizar para não repetir em cliques seguintes
+          if (pulseCell) {
+            pulseCell = null;
+          }
+        }
+
+        function updateSubmitKey() {
+          const isGain = state.selType === 'ganhos';
+
+          if (!currentExpr) {
+            const next = getNextTarget();
+            const nextTypeLabel = next.type === 'ganhos' ? 'Ganhos' : 'Perdas';
+            const isHoriz = state.nextDir === 'horizontal';
+            const desc = 'Avançar para Turno ' + next.shiftId + ' · ' + nextTypeLabel;
+            el.btnEnterKey.className = 'key-btn key-submit is-next-mode' + (isGain ? '' : ' is-loss');
+            el.enterKeyLabel.textContent = 'Próximo';
+            el.enterKeyIcon.textContent = isHoriz ? '→' : '↓';
+            el.btnEnterKey.title = desc;
+            el.btnEnterKey.setAttribute('aria-label', desc);
+          } else {
+            el.btnEnterKey.className = 'key-btn key-submit' + (isGain ? '' : ' is-loss');
+            el.enterKeyLabel.textContent = 'Lançar';
+            el.enterKeyIcon.textContent = '↵';
+            el.btnEnterKey.title = 'Lançar no Turno ' + state.selShift + ' · ' + (isGain ? 'Ganhos' : 'Perdas');
+            el.btnEnterKey.setAttribute('aria-label', 'Lançar');
+          }
+        }
+
+        function updatePreview() {
+          const isGain = state.selType === 'ganhos';
+
+          if (!currentExpr) {
+            el.exprDisplay.textContent = '00';
+            el.exprDisplay.className = 'expr-display tabular is-empty';
+          } else {
+            el.exprDisplay.textContent = currentExpr;
+            el.exprDisplay.className = 'expr-display tabular';
+          }
+          // Mantém sempre o final da expressão visível
+          el.exprDisplay.scrollLeft = el.exprDisplay.scrollWidth;
+
+          updateSubmitKey();
+
+          const parsed = parseExpression(currentExpr);
+          if (parsed.empty) {
+            el.previewBtn.className = 'preview-btn tabular is-empty';
+            el.previewBtn.innerHTML = '&nbsp;';
+            el.previewBtn.disabled = true;
+            return;
+          }
+
+          if (!parsed.ok) {
+            el.previewBtn.className = 'preview-btn tabular';
+            el.previewBtn.textContent = 'Expressão inválida';
+            el.previewBtn.disabled = true;
+            return;
+          }
+
+          const hasOp = /[+\-−()]/.test(currentExpr.slice(1));
+          const label = hasOp
+            ? '= ' + fmtBR(parsed.value) + ' ↵'
+            : 'Lançar ' + fmtBR(parsed.value);
+
+          el.previewBtn.className = 'preview-btn tabular has-val ' + (isGain ? 'is-gain' : 'is-loss') + (hasOp ? ' is-op' : '');
+          el.previewBtn.textContent = label;
+          el.previewBtn.disabled = Math.abs(parsed.value) < 1e-9;
+        }
+
+        function renderControls() {
+          const isGain = state.selType === 'ganhos';
+          const typeLabel = isGain ? 'Ganhos' : 'Perdas';
+
+          el.targetPill.textContent = 'Destino: Turno ' + state.selShift + ' · ' + typeLabel;
+          el.targetPill.className = 'target-pill ' + (isGain ? 'is-gain' : 'is-loss');
+
+          el.turnPills.innerHTML = state.shifts.map(function (sh) {
+            const active = sh.id === state.selShift ? ' is-active' : '';
+            return '<button type="button" class="pill-btn tabular' + active + '" data-pill-shift="' + sh.id + '">' + sh.id + '</button>';
+          }).join('');
+
+          el.btnTypeGain.className = 'type-btn' + (isGain ? ' is-active-gain' : '');
+          el.btnTypeLoss.className = 'type-btn' + (!isGain ? ' is-active-loss' : '');
+
+          el.displayBox.className = 'display-box ' + (isGain ? 'is-gain-mode' : 'is-loss-mode');
+
+          const isHoriz = state.nextDir === 'horizontal';
+          el.btnNextDir.className = 'key-btn key-dir' + (isHoriz ? ' is-horizontal' : '');
+          el.nextDirIcon.textContent = isHoriz ? '→' : '↓';
+          el.nextDirLabel.textContent = isHoriz ? 'Horizontal' : 'Vertical';
+          const dirDesc = isHoriz
+            ? 'Sentido atual: Horizontal (Ganho → Perda). Toque para mudar para Vertical.'
+            : 'Sentido atual: Vertical (Turno abaixo). Toque para mudar para Horizontal.';
+          el.btnNextDir.title = dirDesc;
+          el.btnNextDir.setAttribute('aria-label', dirDesc);
+
+          const currentShift = getShift(state.selShift);
+          el.btnUndo.disabled = undoStack.length === 0;
+          el.btnAddShift.disabled = state.shifts.length >= MAX_SHIFTS;
+          el.btnRemoveShift.disabled = state.shifts.length <= MIN_SHIFTS;
+          el.btnClearCell.disabled = !currentShift || currentShift[state.selType].length === 0;
+
+          updatePreview();
+        }
+
+        function renderAll() {
+          renderColorUI();
+          renderTable();
+          renderControls();
+        }
+
+        /* -------------------------------------------------------------------
+           AÇÕES PRINCIPAIS (LANÇAR, PRÓXIMO, TECLADO, DESFAZER)
+           ------------------------------------------------------------------- */
+        function submitValue() {
+          if (!currentExpr) {
+            advanceNext();
+            return;
+          }
+
+          const parsed = parseExpression(currentExpr);
+          if (parsed.empty || !parsed.ok || Math.abs(parsed.value) < 1e-9) {
+            shakeDisplay();
+            if (!parsed.empty && !parsed.ok) {
+              showToast('Expressão inválida. Use números, +, − e vírgula.');
+            } else if (!parsed.empty && Math.abs(parsed.value) < 1e-9) {
+              showToast('Informe um valor diferente de zero.');
+            }
+            return;
+          }
+
+          const sh = getShift(state.selShift);
+          pushUndo();
+          sh[state.selType].push(parsed.value);
+          pulseCell = sh.id + ':' + state.selType;
+          currentExpr = '';
+          saveState(state);
+          renderAll();
+        }
+
+        function advanceNext() {
+          const next = getNextTarget();
+          state.selShift = next.shiftId;
+          state.selType = next.type;
+          saveState(state);
+          renderAll();
+        }
+
+        function handleKeypad(key) {
+          if (key === 'ENTER' || key === '=') {
+            disarmCalcClear();
+            submitValue();
+            return;
+          }
+          if (key === 'C') {
+            if (currentExpr) {
+              disarmCalcClear();
+              currentExpr = '';
+              updatePreview();
+              return;
+            }
+            if (calcArmMode === 'table') {
+              disarmCalcClear();
+              clearTableValues();
+              return;
+            }
+            if (!hasAnyTableValue()) {
+              disarmCalcClear();
+              return;
+            }
+            armCalcClear('table');
+            return;
+          }
+          if (key === 'BACK') {
+            if (currentExpr) {
+              disarmCalcClear();
+              currentExpr = currentExpr.slice(0, -1);
+              updatePreview();
+              return;
+            }
+            if (calcArmMode === 'cell') {
+              disarmCalcClear();
+              clearSelectedCell();
+              return;
+            }
+            const sh = getShift(state.selShift);
+            if (!sh || sh[state.selType].length === 0) {
+              disarmCalcClear();
+              return;
+            }
+            armCalcClear('cell');
+            return;
+          }
+          disarmCalcClear();
+          if (key === ',') {
+            const parts = currentExpr.split(/[+\-−()]/);
+            const last = parts[parts.length - 1] || '';
+            if (last.indexOf(',') !== -1 || last.indexOf('.') !== -1) return;
+            if (!last) currentExpr += '0';
+            currentExpr += ',';
+            updatePreview();
+            return;
+          }
+          if (key === '+' || key === '−') {
+            if (!currentExpr) return;
+            const lastChar = currentExpr[currentExpr.length - 1];
+            if (lastChar === '+' || lastChar === '−' || lastChar === '-') {
+              currentExpr = currentExpr.slice(0, -1) + key;
+            } else if (lastChar !== '(') {
+              currentExpr += key;
+            }
+            updatePreview();
+            return;
+          }
+          if (key >= '0' && key <= '9') {
+            if (currentExpr.length >= 64) return;
+            if (currentExpr === '0') {
+              currentExpr = key;
+            } else {
+              currentExpr += key;
+            }
+            updatePreview();
+          }
+        }
+
+        function undoLast() {
+          if (undoStack.length === 0) return;
+          disarmReset();
+          disarmCalcClear();
+          const currentDir = state.nextDir;
+          const currentColor = state.themeColor;
+          state = undoStack.pop();
+          state.nextDir = currentDir;
+          state.themeColor = currentColor;
+          saveState(state);
+          renderAll();
+          showToast('Última ação desfeita.');
+        }
+
+        /* -------------------------------------------------------------------
+           EVENTOS DA INTERFACE
+           ------------------------------------------------------------------- */
+        el.btnColorMenu.addEventListener('click', function () {
+          if (el.colorPanel.hidden) openColorPanel();
+          else closeColorPanel();
+        });
+
+        el.btnCloseColor.addEventListener('click', closeColorPanel);
+        el.colorBackdrop.addEventListener('click', closeColorPanel);
+
+        el.colorSwatches.addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-swatch-hex]');
+          if (!btn) return;
+          setThemeColor(btn.getAttribute('data-swatch-hex'));
+        });
+
+        el.inputCustomColor.addEventListener('input', function (e) {
+          setThemeColor(e.target.value);
+        });
+
+        el.btnResetColor.addEventListener('click', function () {
+          setThemeColor(DEFAULT_COLOR);
+        });
+
+        el.btnUndo.addEventListener('click', undoLast);
+
+        el.btnResetAll.addEventListener('click', function () {
+          if (el.btnResetAll.dataset.armed !== '1') {
+            el.btnResetAll.dataset.armed = '1';
+            el.btnResetAll.classList.add('is-armed');
+            el.btnResetAll.title = 'Toque novamente para confirmar limpeza total';
+            el.btnResetAll.setAttribute('aria-label', 'Confirmar limpeza de todos os turnos');
+            el.resetIconTrash.hidden = true;
+            el.resetIconConfirm.hidden = false;
+            resetArmTimer = window.setTimeout(disarmReset, 3500);
+            return;
+          }
+          disarmReset();
+          disarmCalcClear();
+          pushUndo();
+          const keptDir = state.nextDir;
+          const keptColor = state.themeColor;
+          state = createDefaultState();
+          state.nextDir = keptDir;
+          state.themeColor = keptColor;
+          currentExpr = '';
+          saveState(state);
+          renderAll();
+        });
+
+        el.btnAddShift.addEventListener('click', function () {
+          if (state.shifts.length >= MAX_SHIFTS) return;
+          disarmReset();
+          disarmCalcClear();
+          pushUndo();
+          state.shifts.push(createShift(state.shifts.length + 1));
+          saveState(state);
+          renderAll();
+        });
+
+        el.btnRemoveShift.addEventListener('click', function () {
+          if (state.shifts.length <= MIN_SHIFTS) return;
+          disarmReset();
+          disarmCalcClear();
+          pushUndo();
+          state.shifts.pop();
+          if (state.selShift > state.shifts.length) {
+            state.selShift = state.shifts[state.shifts.length - 1].id;
+          }
+          saveState(state);
+          renderAll();
+        });
+
+        el.btnClearCell.addEventListener('click', function () {
+          disarmReset();
+          disarmCalcClear();
+          clearSelectedCell();
+        });
+
+        el.tableBody.addEventListener('click', function (e) {
+          const btn = e.target.closest('.cell-btn');
+          if (!btn) return;
+          disarmCalcClear();
+          state.selShift = Number(btn.getAttribute('data-shift'));
+          state.selType = btn.getAttribute('data-type');
+          saveState(state);
+          renderAll();
+        });
+
+        el.miniTableBody.addEventListener('click', function (e) {
+          const btn = e.target.closest('.mini-cell-btn');
+          if (!btn) return;
+          disarmCalcClear();
+          state.selShift = Number(btn.getAttribute('data-shift'));
+          state.selType = btn.getAttribute('data-type');
+          saveState(state);
+          renderAll();
+        });
+
+        el.miniBanner.addEventListener('click', function () {
+          const mainSection = document.querySelector('[aria-label="Tabela de turnos e resumo geral"]');
+          if (mainSection && typeof mainSection.scrollIntoView === 'function') {
+            mainSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+
+        el.turnPills.addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-pill-shift]');
+          if (!btn) return;
+          disarmCalcClear();
+          state.selShift = Number(btn.getAttribute('data-pill-shift'));
+          saveState(state);
+          renderAll();
+        });
+
+        el.btnTypeGain.addEventListener('click', function () {
+          disarmCalcClear();
+          state.selType = 'ganhos';
+          saveState(state);
+          renderAll();
+        });
+
+        el.btnTypeLoss.addEventListener('click', function () {
+          disarmCalcClear();
+          state.selType = 'perdas';
+          saveState(state);
+          renderAll();
+        });
+
+        el.previewBtn.addEventListener('click', function () {
+          if (!el.previewBtn.disabled) submitValue();
+        });
+
+        el.keypad.addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-key]');
+          if (!btn) return;
+          handleKeypad(btn.getAttribute('data-key'));
+        });
+
+        el.btnNextDir.addEventListener('click', function () {
+          state.nextDir = state.nextDir === 'horizontal' ? 'vertical' : 'horizontal';
+          saveState(state);
+          renderControls();
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !el.colorPanel.hidden) {
+            e.preventDefault();
+            closeColorPanel();
+            return;
+          }
+
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+            e.preventDefault();
+            undoLast();
+            return;
+          }
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+          if (e.key >= '0' && e.key <= '9') {
+            handleKeypad(e.key);
+          } else if (e.key === ',' || e.key === '.') {
+            handleKeypad(',');
+          } else if (e.key === '+') {
+            handleKeypad('+');
+          } else if (e.key === '-') {
+            handleKeypad('−');
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            handleKeypad('BACK');
+          } else if (e.key === 'Escape') {
+            handleKeypad('C');
+          } else if (e.key === 'Enter' || e.key === '=') {
+            const target = e.target;
+            const isOtherBtn = target && target.id && (
+              target.id === 'btnColorMenu' ||
+              target.id === 'btnCloseColor' ||
+              target.id === 'btnResetColor' ||
+              target.id === 'btnUndo' ||
+              target.id === 'btnResetAll' ||
+              target.id === 'btnAddShift' ||
+              target.id === 'btnRemoveShift' ||
+              target.id === 'btnClearCell' ||
+              target.id === 'btnNextDir' ||
+              target.id === 'miniBanner'
+            );
+            if (!isOtherBtn) {
+              e.preventDefault();
+              handleKeypad('ENTER');
+            }
+          }
+        });
+
+        // Renderização inicial
+        renderAll();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function (error) {
+          console.error('Falha ao registrar o service worker:', error);
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>
