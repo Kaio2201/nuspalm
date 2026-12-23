@@ -2,11 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="theme-color" content="#006B47" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Nuspalm • Calculadora Hídrica</title>
+  <title>Nuspalm • Balanço Hídrico</title>
   <style>
     /* =========================================================================
        1. DESIGN TOKENS — PALETA PERSONALIZÁVEL NUSPALM & VIDRO ESPELHADO
@@ -14,21 +11,21 @@
     :root {
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-      /* Cores do Tema (Padrão: Esmeralda) */
+      /* Cores do Tema (Padrão: Esmeralda #0B7A53) */
       --accent-deep: #064E3B;
-      --accent-primary: #006B47;
-      --accent-bright: #00875A;
-      --accent-text: #006B47;
-      --accent-hover-start: #007A52;
-      --accent-hover-end: #009966;
+      --accent-primary: #0B7A53;
+      --accent-bright: #0E9666;
+      --accent-text: #085E40;
+      --accent-hover-start: #0A6E4B;
+      --accent-hover-end: #10A873;
       --accent-on: #FFFFFF;
       --accent-on-soft: rgba(255, 255, 255, 0.22);
       --accent-on-pill-bg: rgba(255, 255, 255, 0.18);
       --accent-on-pill-border: rgba(255, 255, 255, 0.38);
 
       --accent-deep-rgb: 6, 78, 59;
-      --accent-primary-rgb: 0, 107, 71;
-      --accent-bright-rgb: 0, 135, 90;
+      --accent-primary-rgb: 11, 122, 83;
+      --accent-bright-rgb: 14, 150, 102;
       --accent-glow-rgb: 16, 185, 129;
 
       --bg-base: #E2EFEA;
@@ -53,31 +50,32 @@
       --text-secondary: #355447;
       --text-muted: #5F7E70;
 
+      /* Perdas sempre em vermelho clínico claro */
       --loss-primary: #C62828;
       --loss-bright: #DC2626;
       --loss-soft: rgba(220, 38, 38, 0.10);
       --loss-ring: #DC2626;
 
-      --gain-soft: rgba(0, 135, 90, 0.11);
-      --gain-ring: #00875A;
+      --gain-soft: rgba(14, 150, 102, 0.11);
+      --gain-ring: #0E9666;
 
-      /* Efeito Espelho Líquido */
-      --glass-bg: linear-gradient(140deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 250, 247, 0.68) 52%, rgba(232, 245, 239, 0.80) 100%);
-      --glass-bg-soft: rgba(255, 255, 255, 0.60);
-      --glass-border: rgba(255, 255, 255, 0.85);
-      --glass-outline: rgba(0, 107, 71, 0.15);
+      /* Efeito Espelho Líquido (Glassmorphism) */
+      --glass-bg: linear-gradient(140deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 250, 247, 0.70) 52%, rgba(232, 245, 239, 0.82) 100%);
+      --glass-bg-soft: rgba(255, 255, 255, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.88);
+      --glass-outline: rgba(11, 122, 83, 0.16);
       --glass-shadow:
         0 0 0 1px var(--glass-outline),
         0 18px 42px rgba(6, 78, 59, 0.09),
         0 4px 12px rgba(6, 78, 59, 0.04),
         inset 0 1px 0 rgba(255, 255, 255, 0.96),
-        inset 1px 0 0 rgba(255, 255, 255, 0.72);
+        inset 1px 0 0 rgba(255, 255, 255, 0.74);
 
-      --table-border: rgba(0, 107, 71, 0.14);
-      --table-subhead: rgba(0, 135, 90, 0.08);
+      --table-border: rgba(11, 122, 83, 0.15);
+      --table-subhead: rgba(14, 150, 102, 0.08);
       --table-even: rgba(255, 255, 255, 0.44);
-      --table-hover: rgba(0, 135, 90, 0.05);
-      --table-geral: rgba(0, 107, 71, 0.08);
+      --table-hover: rgba(14, 150, 102, 0.05);
+      --table-geral: rgba(11, 122, 83, 0.08);
 
       --radius-lg: 20px;
       --radius-md: 14px;
@@ -140,7 +138,6 @@
       min-width: 0;
     }
 
-    /* Brilho diagonal espelhado */
     .mirror-panel::before {
       content: "";
       position: absolute;
@@ -175,11 +172,11 @@
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       background: linear-gradient(135deg, var(--accent-deep) 0%, var(--accent-bright) 100%);
-      box-shadow: 0 6px 14px rgba(var(--accent-primary-rgb), 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      box-shadow: 0 6px 14px rgba(var(--accent-primary-rgb), 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.48);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -197,9 +194,9 @@
     }
 
     .brand-name {
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       font-weight: 800;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
       color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;
@@ -220,14 +217,13 @@
       align-items: center;
       justify-content: flex-end;
       gap: 6px;
-      flex-wrap: wrap;
       margin-left: auto;
     }
 
     .btn-action {
       appearance: none;
       border: 1px solid var(--glass-outline);
-      background: rgba(255, 255, 255, 0.74);
+      background: rgba(255, 255, 255, 0.78);
       color: var(--text-primary);
       font-family: inherit;
       font-size: 0.78rem;
@@ -237,11 +233,12 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(var(--accent-deep-rgb), 0.05);
+      gap: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 1px 3px rgba(var(--accent-deep-rgb), 0.05);
       transition: transform 0.14s var(--ease), background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
       user-select: none;
       white-space: nowrap;
+      touch-action: manipulation;
     }
 
     .btn-action:hover:not(:disabled) {
@@ -259,26 +256,8 @@
       cursor: not-allowed;
     }
 
-    .btn-reset {
-      color: var(--loss-primary);
-    }
-
-    .btn-reset.is-armed {
-      background: var(--loss-bright) !important;
-      color: #FFFFFF !important;
-      border-color: var(--loss-bright) !important;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
-      animation: armedPulse 0.9s ease-in-out infinite alternate;
-    }
-
-    @keyframes armedPulse {
-      from { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.42); }
-      to { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.08); }
-    }
-
-    /* Botão e Painel Flutuante de Personalização de Cor */
     .btn-color-trigger {
-      padding: 7px 10px;
+      padding: 7px 11px;
     }
 
     .color-dot {
@@ -291,6 +270,7 @@
       flex-shrink: 0;
     }
 
+    /* Painel Flutuante de Personalização de Cor */
     .color-backdrop {
       position: fixed;
       inset: 0;
@@ -302,7 +282,7 @@
 
     .color-panel {
       position: fixed;
-      top: 68px;
+      top: 70px;
       right: max(12px, calc((100vw - 1120px) / 2 + 12px));
       z-index: 85;
       width: min(300px, calc(100vw - 24px));
@@ -310,7 +290,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(18px) saturate(140%);
       -webkit-backdrop-filter: blur(18px) saturate(140%);
       border: 1px solid rgba(255, 255, 255, 0.96);
@@ -358,7 +338,7 @@
     .color-close-btn {
       appearance: none;
       border: 1px solid var(--table-border);
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.85);
       color: var(--text-secondary);
       width: 28px;
       height: 28px;
@@ -387,7 +367,7 @@
       appearance: none;
       height: 38px;
       border-radius: 11px;
-      border: 2px solid rgba(255, 255, 255, 0.9);
+      border: 2px solid rgba(255, 255, 255, 0.92);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -488,7 +468,7 @@
     }
 
     /* =========================================================================
-       5. PAINEL ESQUERDO — TABELA DE TURNOS & GERAL
+       5. PAINEL ESQUERDO — TABELA PRINCIPAL
        ========================================================================= */
     .table-banner {
       background: linear-gradient(135deg, var(--accent-deep) 0%, var(--accent-primary) 50%, var(--accent-bright) 100%);
@@ -498,10 +478,8 @@
       position: relative;
       overflow: hidden;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
     }
 
     .table-banner::after {
@@ -514,23 +492,10 @@
 
     .table-banner h1 {
       margin: 0;
-      font-size: clamp(0.95rem, 2.5vw, 1.3rem);
+      font-size: clamp(0.95rem, 2.5vw, 1.28rem);
       font-weight: 800;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       line-height: 1.2;
-      text-align: center;
-      position: relative;
-      z-index: 1;
-    }
-
-    .banner-pill {
-      font-size: 0.65rem;
-      font-weight: 800;
-      letter-spacing: 0.09em;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-on-pill-bg);
-      border: 1px solid var(--accent-on-pill-border);
       position: relative;
       z-index: 1;
     }
@@ -547,6 +512,7 @@
       min-width: 300px;
     }
 
+    /* TURNOS, GANHOS, PERDAS, TOTAL — mesmo tamanho, maiúsculas, sem quebra */
     .hemo-table th {
       background: var(--table-subhead);
       color: var(--text-primary);
@@ -623,7 +589,9 @@
       justify-content: center;
       gap: 2px;
       text-align: right;
+      overflow: hidden;
       transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      touch-action: manipulation;
     }
 
     .cell-btn:hover {
@@ -664,6 +632,8 @@
       font-size: clamp(0.92rem, 2.2vw, 1.08rem);
       font-weight: 800;
       line-height: 1.15;
+      white-space: nowrap;
+      max-width: 100%;
     }
 
     .cell-val.is-dash {
@@ -684,19 +654,26 @@
       letter-spacing: 0.01em;
     }
 
-    /* Seletor mais específico (.hemo-table td.cell-total) para vencer .hemo-table td { padding: 0 } */
+    /* Especificidade maior (.hemo-table td.cell-total) para vencer .hemo-table td { padding: 0 } */
     .hemo-table td.cell-total {
       padding: 6px 18px 6px 6px;
       text-align: right;
       font-size: clamp(0.92rem, 2.2vw, 1.06rem);
       font-weight: 800;
       white-space: nowrap;
+      overflow: hidden;
     }
 
-    .cell-total.is-pos { color: var(--accent-text); }
-    .cell-total.is-neg { color: var(--loss-primary); }
-    .cell-total.is-zero { color: var(--text-muted); }
-    .hemo-table td.cell-total.is-dash { color: var(--text-muted); text-align: center; font-weight: 600; padding-left: 6px; padding-right: 6px; }
+    .hemo-table td.cell-total.is-pos { color: var(--accent-text); }
+    .hemo-table td.cell-total.is-neg { color: var(--loss-primary); }
+    .hemo-table td.cell-total.is-zero { color: var(--text-muted); }
+    .hemo-table td.cell-total.is-dash {
+      color: var(--text-muted);
+      text-align: center;
+      font-weight: 600;
+      padding-left: 6px;
+      padding-right: 6px;
+    }
 
     /* Rodapé GERAL */
     .hemo-table tfoot td {
@@ -705,16 +682,18 @@
       border-bottom: none;
       height: 54px;
       padding: 8px 13px 8px 6px;
-      font-size: clamp(0.88rem, 2.3vw, 1.1rem);
+      font-size: clamp(0.88rem, 2.3vw, 1.08rem);
       font-weight: 800;
       text-align: right;
       white-space: nowrap;
+      overflow: hidden;
     }
 
     .hemo-table tfoot td:last-child:not(.geral-dash) {
       padding-right: 18px;
     }
 
+    /* GERAL com exatamente a mesma fonte dos cabeçalhos */
     .hemo-table tfoot td.geral-label {
       text-align: center;
       padding: 8px 4px;
@@ -763,7 +742,7 @@
     .geral-tot.is-zero { color: var(--text-muted); }
     .geral-dash { color: var(--text-muted); text-align: center !important; font-weight: 600; }
 
-    /* Rodapé de controle de turnos */
+    /* Rodapé de controle de turnos e ícones */
     .table-footer {
       display: flex;
       align-items: center;
@@ -794,8 +773,8 @@
     }
 
     .btn-icon-sm {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       padding: 0;
       border-radius: 9px;
       display: inline-flex;
@@ -816,6 +795,23 @@
     .btn-clear-cell:hover:not(:disabled) {
       color: var(--loss-primary);
       border-color: var(--loss-ring);
+    }
+
+    .btn-reset {
+      color: var(--loss-primary);
+    }
+
+    .btn-reset.is-armed {
+      background: var(--loss-bright) !important;
+      color: #FFFFFF !important;
+      border-color: var(--loss-bright) !important;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+      animation: armedPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes armedPulse {
+      from { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.42); }
+      to { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.08); }
     }
 
     /* =========================================================================
@@ -880,7 +876,6 @@
       margin-bottom: 5px;
     }
 
-    /* Botões de Turno */
     .turn-pills {
       display: flex;
       flex-wrap: wrap;
@@ -894,7 +889,7 @@
       padding: 0 12px;
       border-radius: 10px;
       border: 1px solid var(--table-border);
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.74);
       color: var(--text-primary);
       font-family: inherit;
       font-size: 0.9rem;
@@ -902,6 +897,7 @@
       cursor: pointer;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
       transition: all 0.14s ease;
+      touch-action: manipulation;
     }
 
     .pill-btn:hover {
@@ -916,7 +912,6 @@
       box-shadow: 0 5px 12px rgba(var(--accent-primary-rgb), 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.42);
     }
 
-    /* Toggle Ganho / Perda */
     .type-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -928,13 +923,14 @@
       height: 40px;
       border-radius: 11px;
       border: 1px solid var(--table-border);
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.74);
       color: var(--text-primary);
       font-family: inherit;
       font-size: 0.88rem;
       font-weight: 800;
       cursor: pointer;
       transition: all 0.16s ease;
+      touch-action: manipulation;
     }
 
     .type-btn:hover {
@@ -955,7 +951,7 @@
       box-shadow: 0 5px 14px rgba(220, 38, 38, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
-    /* Visor espelhado fixo com miniatura da tabela (não abre teclado no celular) */
+    /* Visor espelhado fixo com miniatura interativa (não abre teclado virtual) */
     .display-box {
       background: rgba(255, 255, 255, 0.94);
       border: 1.5px solid var(--table-border);
@@ -969,6 +965,24 @@
       transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
+    .display-box.is-gain-mode {
+      border-color: rgba(var(--accent-bright-rgb), 0.28);
+    }
+
+    .display-box.is-loss-mode {
+      border-color: rgba(220, 38, 38, 0.26);
+    }
+
+    .display-box.shake {
+      animation: shakeX 0.3s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
     .display-main {
       flex: 1;
       min-width: 0;
@@ -979,7 +993,7 @@
       padding: 2px 2px 0;
     }
 
-    /* Miniatura interativa da tabela hemodinâmica dentro do visor */
+    /* Miniatura interativa da tabela (sem faixa "HÍDRICA") */
     .mini-table-card {
       flex: 0 0 clamp(148px, 51%, 186px);
       max-height: 112px;
@@ -990,26 +1004,6 @@
       background: linear-gradient(160deg, var(--mini-bg-1) 0%, var(--mini-bg-2) 100%);
       overflow: hidden;
       box-shadow: 0 2px 7px rgba(var(--accent-deep-rgb), 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    }
-
-    .mini-banner {
-      appearance: none;
-      border: none;
-      width: 100%;
-      background: linear-gradient(135deg, var(--accent-deep) 0%, var(--accent-bright) 100%);
-      color: var(--accent-on);
-      font-family: inherit;
-      font-size: 0.48rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-align: center;
-      padding: 2.5px 4px;
-      line-height: 1.1;
-      flex-shrink: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      cursor: pointer;
     }
 
     .mini-scroll {
@@ -1048,7 +1042,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.01em;
-      padding: 2.5px 1px;
+      padding: 3px 1px;
       text-align: center;
       border-bottom: 1px solid var(--table-border);
       border-right: 1px solid rgba(var(--accent-primary-rgb), 0.1);
@@ -1108,6 +1102,7 @@
       white-space: nowrap;
       overflow: hidden;
       transition: background-color 0.14s ease, border-color 0.14s ease;
+      touch-action: manipulation;
     }
 
     .mini-cell-btn.is-dash {
@@ -1182,24 +1177,6 @@
     .mini-geral-tot.is-zero { color: var(--text-muted); }
     .mini-geral-dash { text-align: center !important; color: var(--text-muted); font-weight: 600; }
 
-    .display-box.is-gain-mode {
-      border-color: rgba(var(--accent-bright-rgb), 0.28);
-    }
-
-    .display-box.is-loss-mode {
-      border-color: rgba(220, 38, 38, 0.26);
-    }
-
-    .display-box.shake {
-      animation: shakeX 0.3s ease;
-    }
-
-    @keyframes shakeX {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
-    }
-
     .expr-display {
       width: 100%;
       min-height: 2.05rem;
@@ -1243,28 +1220,6 @@
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
 
-    @media (max-width: 390px) {
-      .mini-table-card {
-        flex-basis: 142px;
-      }
-      table.mini-table,
-      .mini-cell-btn,
-      .mini-tot {
-        font-size: 0.46rem;
-      }
-      .expr-display {
-        font-size: 1.32rem;
-      }
-      .preview-btn {
-        font-size: 0.68rem;
-        padding: 4px 6px;
-      }
-      .preview-btn.is-op {
-        font-size: 0.82rem;
-        padding: 4px 6px;
-      }
-    }
-
     .preview-btn:disabled {
       cursor: default;
     }
@@ -1299,10 +1254,29 @@
       letter-spacing: -0.01em;
     }
 
-    /* Teclado Numérico 4 Colunas:
-       Topo: C (2 col) | Apagar X (2 col)
-       Direita: − | + | Próximo/Lançar (2 lin)
-       Base: Sentido do próximo (4 col) */
+    @media (max-width: 390px) {
+      .mini-table-card {
+        flex-basis: 142px;
+      }
+      table.mini-table,
+      .mini-cell-btn,
+      .mini-tot {
+        font-size: 0.46rem;
+      }
+      .expr-display {
+        font-size: 1.32rem;
+      }
+      .preview-btn {
+        font-size: 0.68rem;
+        padding: 4px 6px;
+      }
+      .preview-btn.is-op {
+        font-size: 0.82rem;
+        padding: 4px 6px;
+      }
+    }
+
+    /* Teclado Numérico Simplificado (sem multiplicação/divisão) */
     .keypad {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1371,12 +1345,14 @@
       grid-row: span 2;
       flex-direction: column;
       gap: 2px;
-      padding: 4px 2px;
+      padding: 4px 3px;
       font-size: clamp(0.76rem, 2.2vw, 0.86rem);
       color: var(--accent-on);
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: linear-gradient(145deg, var(--accent-primary) 0%, var(--accent-bright) 100%);
       box-shadow: 0 6px 16px rgba(var(--accent-primary-rgb), 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      text-align: center;
+      line-height: 1.15;
     }
 
     .key-submit:hover {
@@ -1390,6 +1366,18 @@
 
     .key-submit.is-loss:hover {
       background: linear-gradient(145deg, #E53232 0%, #B71C1C 100%);
+    }
+
+    .key-submit.is-expr-mode {
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    @media (max-width: 390px) {
+      .key-submit.is-expr-mode {
+        font-size: 0.82rem;
+      }
     }
 
     .key-submit.is-next-mode {
@@ -1480,7 +1468,7 @@
     }
 
     /* =========================================================================
-       7. NOTIFICAÇÕES (TOAST)
+       7. NOTIFICAÇÕES (TOAST) — APENAS ERROS / DESFAZER
        ========================================================================= */
     .toast-region {
       position: fixed;
@@ -1513,17 +1501,308 @@
       from { opacity: 0; transform: translateY(8px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+
+    /* =========================================================================
+       8. TELA DE ABERTURA ANIMADA (COM FAILSAFE CSS PURO)
+       ========================================================================= */
+    @keyframes splashFailsafe {
+      0% { opacity: 1; visibility: visible; pointer-events: auto; }
+      99% { opacity: 0; visibility: visible; pointer-events: none; }
+      100% { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 60% at 15% 10%, rgba(var(--accent-glow-rgb), 0.28), transparent 60%),
+        radial-gradient(ellipse 70% 55% at 88% 18%, rgba(255, 255, 255, 0.96), transparent 55%),
+        radial-gradient(ellipse 75% 60% at 50% 96%, rgba(var(--accent-primary-rgb), 0.20), transparent 62%),
+        linear-gradient(150deg, var(--bg-stop-1) 0%, var(--bg-stop-2) 50%, var(--bg-stop-3) 100%);
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      /* Failsafe CSS: mesmo se o JavaScript falhar ou estiver bloqueado, a abertura sempre sai em ~2.2s */
+      animation: splashFailsafe 0.5s ease 2.2s forwards;
+    }
+
+    .splash-screen.is-leaving {
+      animation: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.035);
+      filter: blur(6px);
+      pointer-events: none;
+      transition: opacity 0.48s var(--ease), transform 0.52s var(--ease), filter 0.44s ease, visibility 0.52s ease;
+    }
+
+    .splash-orb {
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+      filter: blur(44px);
+      opacity: 0.55;
+      animation: splashOrbFloat 4.2s ease-in-out infinite alternate;
+    }
+
+    .splash-orb-1 {
+      width: min(56vw, 340px);
+      height: min(56vw, 340px);
+      top: -10%;
+      left: -8%;
+      background: rgba(var(--accent-glow-rgb), 0.34);
+    }
+
+    .splash-orb-2 {
+      width: min(60vw, 380px);
+      height: min(60vw, 380px);
+      bottom: -14%;
+      right: -10%;
+      background: rgba(var(--accent-primary-rgb), 0.24);
+      animation-delay: -1.8s;
+    }
+
+    @keyframes splashOrbFloat {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(14px, -12px, 0) scale(1.06); }
+    }
+
+    .splash-center {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .splash-emblem-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .splash-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 28px;
+      border: 1.5px solid rgba(var(--accent-bright-rgb), 0.42);
+      opacity: 0;
+      pointer-events: none;
+      animation: splashRipple 1.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .splash-ring-1 { animation-delay: 0.22s; }
+    .splash-ring-2 { animation-delay: 0.56s; }
+
+    @keyframes splashRipple {
+      0% { opacity: 0; transform: scale(0.86); }
+      22% { opacity: 0.65; }
+      100% { opacity: 0; transform: scale(1.72); }
+    }
+
+    .splash-icon {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--accent-deep) 0%, var(--accent-primary) 48%, var(--accent-bright) 100%);
+      color: var(--accent-on);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow:
+        0 20px 44px rgba(var(--accent-deep-rgb), 0.28),
+        0 6px 16px rgba(var(--accent-primary-rgb), 0.22),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -2px 6px rgba(var(--accent-deep-rgb), 0.22);
+      animation: splashIconPop 0.6s var(--ease) both;
+    }
+
+    .splash-icon::after {
+      content: "";
+      position: absolute;
+      inset: -40% -80%;
+      background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.42) 50%, transparent 64%);
+      transform: translateX(-65%);
+      animation: splashGloss 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+      pointer-events: none;
+    }
+
+    @keyframes splashIconPop {
+      0% { opacity: 0; transform: scale(0.72) translateY(12px); }
+      65% { opacity: 1; transform: scale(1.04) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes splashGloss {
+      0% { transform: translateX(-65%); }
+      100% { transform: translateX(65%); }
+    }
+
+    .splash-drop-outline {
+      stroke-dasharray: 56;
+      stroke-dashoffset: 56;
+      fill: transparent;
+      animation:
+        splashDropDraw 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards,
+        splashDropFill 0.4s ease 0.52s forwards;
+    }
+
+    .splash-drop-glint {
+      opacity: 0;
+      animation: splashFadeOnly 0.36s ease 0.6s forwards;
+    }
+
+    @keyframes splashDropDraw { to { stroke-dashoffset: 0; } }
+    @keyframes splashDropFill { to { fill: var(--accent-on-soft); } }
+    @keyframes splashFadeOnly { to { opacity: 1; } }
+
+    .splash-brand {
+      margin: 0;
+      font-size: clamp(1.9rem, 6.8vw, 2.55rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      opacity: 0;
+      animation: splashTitleIn 0.55s var(--ease) 0.32s forwards;
+    }
+
+    @keyframes splashTitleIn {
+      from { opacity: 0; letter-spacing: 0.1em; transform: translateY(10px); }
+      to { opacity: 1; letter-spacing: -0.025em; transform: translateY(0); }
+    }
+
+    .splash-sub {
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--table-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 4px 12px rgba(var(--accent-deep-rgb), 0.06);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      opacity: 0;
+      animation: splashSubIn 0.45s var(--ease) 0.48s forwards;
+    }
+
+    @keyframes splashSubIn {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .splash-loader {
+      width: 116px;
+      height: 3.5px;
+      margin-top: 24px;
+      border-radius: 999px;
+      background: rgba(var(--accent-primary-rgb), 0.14);
+      overflow: hidden;
+      opacity: 0;
+      animation: splashFadeOnly 0.32s ease 0.2s forwards;
+    }
+
+    .splash-loader-fill {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent-deep) 0%, var(--accent-bright) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: splashBarFill 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+    }
+
+    @keyframes splashBarFill {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-orb,
+      .splash-ring,
+      .splash-icon::after {
+        animation: none !important;
+        opacity: 0 !important;
+      }
+
+      .splash-icon,
+      .splash-brand,
+      .splash-sub,
+      .splash-loader,
+      .splash-drop-outline,
+      .splash-drop-glint,
+      .splash-loader-fill {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+
+      .splash-drop-outline {
+        fill: var(--accent-on-soft);
+      }
+
+      .splash-screen {
+        animation: splashFailsafe 0.25s ease 0.45s forwards;
+      }
+
+      .splash-screen.is-leaving {
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+      }
+    }
   </style>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#006B47">
 </head>
 <body>
+  <!-- Tela de Abertura Animada (Splash Nuspalm com Failsafe CSS) -->
+  <div id="splashScreen" class="splash-screen" role="presentation" title="Toque para abrir">
+    <span class="splash-orb splash-orb-1" aria-hidden="true"></span>
+    <span class="splash-orb splash-orb-2" aria-hidden="true"></span>
+    <div class="splash-center">
+      <div class="splash-emblem-wrap" aria-hidden="true">
+        <span class="splash-ring splash-ring-1"></span>
+        <span class="splash-ring splash-ring-2"></span>
+        <div class="splash-icon">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path class="splash-drop-outline" d="M12 2.7l5.4 5.4a7.6 7.6 0 1 1-10.8 0L12 2.7z" />
+            <path class="splash-drop-glint" d="M9.6 13.8a3 3 0 0 0 2.4 2.2" />
+          </svg>
+        </div>
+      </div>
+      <h1 class="splash-brand">Nuspalm</h1>
+      <div class="splash-sub">Balanço Hídrico</div>
+      <div class="splash-loader" aria-hidden="true">
+        <span class="splash-loader-fill"></span>
+      </div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- Barra Superior -->
     <header class="mirror-panel top-bar">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2.7l5.4 5.4a7.6 7.6 0 1 1-10.8 0L12 2.7z" fill="var(--accent-on-soft)"/>
-            <path d="M9.6 13.8a3 3 0 0 0 2.4 2.2"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.7l5.4 5.4a7.6 7.6 0 1 1-10.8 0L12 2.7z" fill="var(--accent-on-soft)" />
+            <path d="M9.6 13.8a3 3 0 0 0 2.4 2.2" />
           </svg>
         </div>
         <div class="brand-text">
@@ -1571,27 +1850,27 @@
           <div class="table-icon-actions" role="group" aria-label="Ações da tabela">
             <button type="button" id="btnUndo" class="btn-action btn-icon-sm" disabled title="Desfazer último lançamento (Ctrl+Z)" aria-label="Desfazer último lançamento">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 7v6h6"/>
-                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+                <path d="M3 7v6h6" />
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
               </svg>
             </button>
             <button type="button" id="btnClearCell" class="btn-action btn-icon-sm btn-clear-cell" disabled title="Limpar célula selecionada" aria-label="Limpar célula selecionada">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="16" rx="3"/>
-                <path d="M9.5 9.5l5 5"/>
-                <path d="M14.5 9.5l-5 5"/>
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <path d="M9.5 9.5l5 5" />
+                <path d="M14.5 9.5l-5 5" />
               </svg>
             </button>
             <button type="button" id="btnResetAll" class="btn-action btn-icon-sm btn-reset" title="Zerar todos os turnos" aria-label="Zerar todos os turnos">
               <svg id="resetIconTrash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 6h18"/>
-                <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                <path d="M10 11v6"/>
-                <path d="M14 11v6"/>
+                <path d="M3 6h18" />
+                <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
               </svg>
               <svg id="resetIconConfirm" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M20 6L9 17l-5-5"/>
+                <path d="M20 6L9 17l-5-5" />
               </svg>
             </button>
           </div>
@@ -1620,10 +1899,7 @@
 
         <!-- Visor espelhado fixo com miniatura interativa da tabela -->
         <div id="displayBox" class="display-box is-gain-mode">
-          <div class="mini-table-card" aria-label="Miniatura da tabela hídrica">
-            <button type="button" id="miniBanner" class="mini-banner" title="Toque para ir até a tabela completa">
-              HÍDRICA
-            </button>
+          <div class="mini-table-card" aria-label="Miniatura interativa da tabela">
             <div id="miniScroll" class="mini-scroll">
               <table class="mini-table">
                 <thead>
@@ -1652,16 +1928,16 @@
           </div>
         </div>
 
-        <!-- Teclado: C e Apagar (X) no topo | −, + e Próximo/Lançar à direita | Sentido embaixo -->
+        <!-- Teclado: C e Apagar (⌫) no topo | −, + e Próximo/Lançar à direita | Sentido embaixo -->
         <div id="keypad" class="keypad" aria-label="Teclado numérico">
           <button type="button" data-key="C" id="btnClearKey" class="key-btn key-op key-clear key-span-col" aria-label="Limpar visor (2x vazio limpa a tabela)" title="Limpar visor (2x com visor vazio limpa a tabela)">
             <span id="clearKeyLabel">C</span>
           </button>
           <button type="button" data-key="BACK" id="btnBackKey" class="key-btn key-op key-span-col" aria-label="Apagar (2x vazio limpa a célula)" title="Apagar (2x com visor vazio limpa a célula)">
             <svg id="backKeyIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
-              <line x1="18" y1="9" x2="12" y2="15"/>
-              <line x1="12" y1="9" x2="18" y2="15"/>
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+              <line x1="18" y1="9" x2="12" y2="15" />
+              <line x1="12" y1="9" x2="18" y2="15" />
             </svg>
             <span id="backKeyLabel" hidden>Limpar célula?</span>
           </button>
@@ -1681,17 +1957,17 @@
           <button type="button" data-key="3" class="key-btn tabular">3</button>
           <button type="button" data-key="ENTER" id="btnEnterKey" class="key-btn key-submit is-next-mode" aria-label="Próximo">
             <span id="enterKeyLabel">Próximo</span>
-            <span id="enterKeyIcon" class="key-submit-arrow" aria-hidden="true">↓</span>
+            <span id="enterKeyIcon" class="key-submit-arrow" aria-hidden="true">→</span>
           </button>
 
           <button type="button" data-key="0" class="key-btn key-span-col tabular">0</button>
           <button type="button" data-key="," class="key-btn">,</button>
 
           <div class="next-row">
-            <button type="button" id="btnNextDir" class="key-btn key-dir" aria-label="Alternar sentido do próximo">
+            <button type="button" id="btnNextDir" class="key-btn key-dir is-horizontal" aria-label="Alternar sentido do próximo">
               <span class="key-dir-prefix">Sentido do próximo:</span>
-              <span id="nextDirIcon" class="key-dir-icon" aria-hidden="true">↓</span>
-              <span id="nextDirLabel" class="key-dir-label">Vertical</span>
+              <span id="nextDirIcon" class="key-dir-icon" aria-hidden="true">→</span>
+              <span id="nextDirLabel" class="key-dir-label">Horizontal</span>
             </button>
           </div>
         </div>
@@ -1715,10 +1991,10 @@
 
     <div class="color-custom-row">
       <label class="color-native-label" for="inputCustomColor">
-        <input type="color" id="inputCustomColor" class="color-native-input" value="#006B47" />
+        <input type="color" id="inputCustomColor" class="color-native-input" value="#0B7A53" />
         <span>Escolher qualquer cor</span>
       </label>
-      <span id="colorHexLabel" class="color-hex tabular">#006B47</span>
+      <span id="colorHexLabel" class="color-hex tabular">#0B7A53</span>
     </div>
 
     <button type="button" id="btnResetColor" class="btn-action color-reset-btn">
@@ -1733,13 +2009,45 @@
       'use strict';
 
       /* =======================================================================
+         0. DESBLOQUEIO IMEDIATO DA ABERTURA (IMPOSSÍVEL TRAVAR NO SPLASH)
+         ======================================================================= */
+      var splashEl = document.getElementById('splashScreen');
+      var splashClosed = !splashEl;
+      var splashTimer = null;
+
+      function dismissSplash() {
+        if (splashClosed || !splashEl) return;
+        splashClosed = true;
+        if (splashTimer) {
+          window.clearTimeout(splashTimer);
+          splashTimer = null;
+        }
+        splashEl.classList.add('is-leaving');
+        window.setTimeout(function () {
+          if (splashEl) splashEl.hidden = true;
+        }, 520);
+      }
+
+      if (splashEl) {
+        var prefersReducedMotion = false;
+        try {
+          prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (err) {
+          prefersReducedMotion = false;
+        }
+        splashEl.addEventListener('click', dismissSplash);
+        splashEl.addEventListener('touchstart', dismissSplash, { passive: true });
+        window.addEventListener('error', dismissSplash);
+        splashTimer = window.setTimeout(dismissSplash, prefersReducedMotion ? 450 : 1500);
+      }
+
+      /* =======================================================================
          1. CONSTANTES, TEMA E FORMATAÇÃO NUMÉRICA (pt-BR)
          ======================================================================= */
-      const STORAGE_KEY = 'nuspalm_calc_v1';
-      const LEGACY_STORAGE_KEY = 'hrsc_calc_hemodinamica_v4';
-      const DEFAULT_COLOR = '#006B47';
-      const PRESET_COLORS = [
-        { name: 'Esmeralda', hex: '#006B47' },
+      var STORAGE_KEY = 'nuspalm_calc_v1';
+      var DEFAULT_COLOR = '#0B7A53';
+      var PRESET_COLORS = [
+        { name: 'Esmeralda', hex: '#0B7A53' },
         { name: 'Azul Oceano', hex: '#0B63A3' },
         { name: 'Petróleo', hex: '#0E7490' },
         { name: 'Índigo', hex: '#4338CA' },
@@ -1748,17 +2056,17 @@
         { name: 'Cobre', hex: '#B45309' },
         { name: 'Grafite', hex: '#334155' }
       ];
-      const DEFAULT_SHIFT_COUNT = 4;
-      const MIN_SHIFTS = 1;
-      const MAX_SHIFTS = 12;
-      const MAX_UNDO = 50;
+      var DEFAULT_SHIFT_COUNT = 4;
+      var MIN_SHIFTS = 1;
+      var MAX_SHIFTS = 12;
+      var MAX_UNDO = 50;
 
-      const br2 = new Intl.NumberFormat('pt-BR', {
+      var br2 = new Intl.NumberFormat('pt-BR', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
 
-      const THEME_CSS_VARS = [
+      var THEME_CSS_VARS = [
         '--accent-deep', '--accent-primary', '--accent-bright', '--accent-text',
         '--accent-hover-start', '--accent-hover-end', '--accent-on', '--accent-on-soft',
         '--accent-on-pill-bg', '--accent-on-pill-border',
@@ -1773,21 +2081,21 @@
       ];
 
       function round2(n) {
-        const num = Number(n);
+        var num = Number(n);
         if (!Number.isFinite(num)) return 0;
-        const r = Math.round((num + (num >= 0 ? Number.EPSILON : -Number.EPSILON)) * 100) / 100;
+        var r = Math.round((num + (num >= 0 ? Number.EPSILON : -Number.EPSILON)) * 100) / 100;
         return Object.is(r, -0) ? 0 : r;
       }
 
       function normalizeHex(raw) {
         if (typeof raw !== 'string') return DEFAULT_COLOR;
-        const trimmed = raw.trim().toUpperCase();
+        var trimmed = raw.trim().toUpperCase();
         if (/^#[0-9A-F]{6}$/.test(trimmed)) return trimmed;
         return DEFAULT_COLOR;
       }
 
       function hexToRgb(hex) {
-        const clean = hex.slice(1);
+        var clean = hex.slice(1);
         return {
           r: parseInt(clean.slice(0, 2), 16),
           g: parseInt(clean.slice(2, 4), 16),
@@ -1803,17 +2111,17 @@
       }
 
       function rgbToHsl(r, g, b) {
-        const rn = r / 255;
-        const gn = g / 255;
-        const bn = b / 255;
-        const max = Math.max(rn, gn, bn);
-        const min = Math.min(rn, gn, bn);
-        let h = 0;
-        let s = 0;
-        const l = (max + min) / 2;
+        var rn = r / 255;
+        var gn = g / 255;
+        var bn = b / 255;
+        var max = Math.max(rn, gn, bn);
+        var min = Math.min(rn, gn, bn);
+        var h = 0;
+        var s = 0;
+        var l = (max + min) / 2;
 
         if (max !== min) {
-          const d = max - min;
+          var d = max - min;
           s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
           if (max === rn) h = ((gn - bn) / d) + (gn < bn ? 6 : 0);
           else if (max === gn) h = ((bn - rn) / d) + 2;
@@ -1824,13 +2132,13 @@
       }
 
       function hslToRgb(h, s, l) {
-        const hn = ((h % 360) + 360) % 360;
-        const sn = Math.max(0, Math.min(100, s)) / 100;
-        const ln = Math.max(0, Math.min(100, l)) / 100;
-        const c = (1 - Math.abs(2 * ln - 1)) * sn;
-        const x = c * (1 - Math.abs(((hn / 60) % 2) - 1));
-        const m = ln - c / 2;
-        let r1 = 0, g1 = 0, b1 = 0;
+        var hn = ((h % 360) + 360) % 360;
+        var sn = Math.max(0, Math.min(100, s)) / 100;
+        var ln = Math.max(0, Math.min(100, l)) / 100;
+        var c = (1 - Math.abs(2 * ln - 1)) * sn;
+        var x = c * (1 - Math.abs(((hn / 60) % 2) - 1));
+        var m = ln - c / 2;
+        var r1 = 0, g1 = 0, b1 = 0;
         if (hn < 60) { r1 = c; g1 = x; }
         else if (hn < 120) { r1 = x; g1 = c; }
         else if (hn < 180) { g1 = c; b1 = x; }
@@ -1845,7 +2153,7 @@
       }
 
       function hslHex(h, s, l) {
-        const c = hslToRgb(h, s, l);
+        var c = hslToRgb(h, s, l);
         return rgbToHex(c.r, c.g, c.b);
       }
 
@@ -1855,48 +2163,47 @@
 
       function relativeLuminance(rgb) {
         function lin(channel) {
-          const v = channel / 255;
+          var v = channel / 255;
           return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
         }
         return 0.2126 * lin(rgb.r) + 0.7152 * lin(rgb.g) + 0.0722 * lin(rgb.b);
       }
 
       function applyThemeColor(rawHex) {
-        const hex = normalizeHex(rawHex);
-        const root = document.documentElement.style;
+        var hex = normalizeHex(rawHex);
+        var root = document.documentElement.style;
 
-        // Mantém o tema padrão idêntico ao :root
         if (hex === DEFAULT_COLOR) {
-          for (let i = 0; i < THEME_CSS_VARS.length; i++) {
+          for (var i = 0; i < THEME_CSS_VARS.length; i++) {
             root.removeProperty(THEME_CSS_VARS[i]);
           }
           return DEFAULT_COLOR;
         }
 
-        const p = hexToRgb(hex);
-        const hsl = rgbToHsl(p.r, p.g, p.b);
-        const deep = hslToRgb(hsl.h, clamp(hsl.s, 0, 95), clamp(hsl.l - 12, 10, 50));
-        const bright = hslToRgb(hsl.h, clamp(hsl.s, 0, 95), clamp(hsl.l + 9, 20, 62));
-        const hoverStart = hslToRgb(hsl.h, clamp(hsl.s, 0, 95), clamp(hsl.l + 4, 15, 58));
-        const hoverEnd = hslToRgb(hsl.h, clamp(hsl.s, 0, 95), clamp(hsl.l + 14, 24, 66));
-        const glow = hslToRgb(hsl.h, clamp(hsl.s, 0, 92), clamp(hsl.l + 18, 35, 68));
-        const textAcc = hslHex(hsl.h, clamp(hsl.s, 0, 88), clamp(hsl.l, 16, 36));
+        var p = hexToRgb(hex);
+        var hsl = rgbToHsl(p.r, p.g, p.b);
+        var deep = hslToRgb(hsl.h, clamp(hsl.s, 0, 95), clamp(hsl.l - 12, 10, 50));
+        var bright = hslToRgb(hsl.h, clamp(hsl.s, 0, 95), clamp(hsl.l + 9, 20, 62));
+        var hoverStart = hslToRgb(hsl.h, clamp(hsl.s, 0, 95), clamp(hsl.l + 4, 15, 58));
+        var hoverEnd = hslToRgb(hsl.h, clamp(hsl.s, 0, 95), clamp(hsl.l + 14, 24, 66));
+        var glow = hslToRgb(hsl.h, clamp(hsl.s, 0, 92), clamp(hsl.l + 18, 35, 68));
+        var textAcc = hslHex(hsl.h, clamp(hsl.s, 0, 88), clamp(hsl.l, 16, 36));
 
-        const avgLum = (relativeLuminance(p) + relativeLuminance(bright)) / 2;
-        const useDarkText = avgLum > 0.40;
-        const softS = Math.min(hsl.s, 28);
+        var avgLum = (relativeLuminance(p) + relativeLuminance(bright)) / 2;
+        var useDarkText = avgLum > 0.40;
+        var softS = Math.min(hsl.s, 28);
 
-        const bg1 = hslHex(hsl.h, softS * 0.9, 97);
-        const bg2 = hslHex(hsl.h, softS * 0.85, 92);
-        const bg3 = hslHex(hsl.h, softS * 0.85, 89);
-        const bg1Rgb = hexToRgb(bg1);
-        const mini2 = hslToRgb(hsl.h, softS * 0.8, 93);
-        const key2 = hslToRgb(hsl.h, softS * 0.85, 94);
+        var bg1 = hslHex(hsl.h, softS * 0.9, 97);
+        var bg2 = hslHex(hsl.h, softS * 0.85, 92);
+        var bg3 = hslHex(hsl.h, softS * 0.85, 89);
+        var bg1Rgb = hexToRgb(bg1);
+        var mini2 = hslToRgb(hsl.h, softS * 0.8, 93);
+        var key2 = hslToRgb(hsl.h, softS * 0.85, 94);
 
-        const pRgb = p.r + ', ' + p.g + ', ' + p.b;
-        const dRgb = deep.r + ', ' + deep.g + ', ' + deep.b;
-        const bRgb = bright.r + ', ' + bright.g + ', ' + bright.b;
-        const gRgb = glow.r + ', ' + glow.g + ', ' + glow.b;
+        var pRgb = p.r + ', ' + p.g + ', ' + p.b;
+        var dRgb = deep.r + ', ' + deep.g + ', ' + deep.b;
+        var bRgb = bright.r + ', ' + bright.g + ', ' + bright.b;
+        var gRgb = glow.r + ', ' + glow.g + ', ' + glow.b;
 
         root.setProperty('--accent-deep', rgbToHex(deep.r, deep.g, deep.b));
         root.setProperty('--accent-primary', hex);
@@ -1941,16 +2248,16 @@
 
         root.setProperty('--gain-soft', 'rgba(' + bRgb + ', 0.11)');
         root.setProperty('--gain-ring', rgbToHex(bright.r, bright.g, bright.b));
-        root.setProperty('--glass-bg', 'linear-gradient(140deg, rgba(255, 255, 255, 0.86) 0%, rgba(' + bg1Rgb.r + ', ' + bg1Rgb.g + ', ' + bg1Rgb.b + ', 0.68) 52%, rgba(' + mini2.r + ', ' + mini2.g + ', ' + mini2.b + ', 0.80) 100%)');
-        root.setProperty('--glass-outline', 'rgba(' + pRgb + ', 0.15)');
+        root.setProperty('--glass-bg', 'linear-gradient(140deg, rgba(255, 255, 255, 0.88) 0%, rgba(' + bg1Rgb.r + ', ' + bg1Rgb.g + ', ' + bg1Rgb.b + ', 0.70) 52%, rgba(' + mini2.r + ', ' + mini2.g + ', ' + mini2.b + ', 0.82) 100%)');
+        root.setProperty('--glass-outline', 'rgba(' + pRgb + ', 0.16)');
         root.setProperty('--glass-shadow',
-          '0 0 0 1px rgba(' + pRgb + ', 0.15), ' +
+          '0 0 0 1px rgba(' + pRgb + ', 0.16), ' +
           '0 18px 42px rgba(' + dRgb + ', 0.09), ' +
           '0 4px 12px rgba(' + dRgb + ', 0.04), ' +
           'inset 0 1px 0 rgba(255, 255, 255, 0.96), ' +
-          'inset 1px 0 0 rgba(255, 255, 255, 0.72)');
+          'inset 1px 0 0 rgba(255, 255, 255, 0.74)');
 
-        root.setProperty('--table-border', 'rgba(' + pRgb + ', 0.14)');
+        root.setProperty('--table-border', 'rgba(' + pRgb + ', 0.15)');
         root.setProperty('--table-subhead', 'rgba(' + bRgb + ', 0.08)');
         root.setProperty('--table-even', 'rgba(255, 255, 255, 0.44)');
         root.setProperty('--table-hover', 'rgba(' + bRgb + ', 0.05)');
@@ -1959,21 +2266,33 @@
         return hex;
       }
 
+      // Aplica cor salva imediatamente para a própria abertura já aparecer na cor escolhida
+      try {
+        var earlyRaw = window.localStorage.getItem(STORAGE_KEY);
+        if (earlyRaw) {
+          var earlyParsed = JSON.parse(earlyRaw);
+          if (earlyParsed && earlyParsed.themeColor) {
+            applyThemeColor(earlyParsed.themeColor);
+          }
+        }
+      } catch (err) {
+        // Ignora erro de localStorage em file:// ou visualizadores restritos
+      }
+
       function fmtBR(n) {
         return br2.format(round2(n));
       }
 
-      // Número compacto para subtítulo e miniatura: omite ",00" em inteiros
       function fmtCompact(n) {
-        const r = round2(n);
+        var r = round2(n);
         if (Math.abs(r) < 1e-9) return '0';
         if (Number.isInteger(r)) return String(r);
         return r.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
       }
 
       function sumList(arr) {
-        let total = 0;
-        for (let i = 0; i < arr.length; i++) {
+        var total = 0;
+        for (var i = 0; i < arr.length; i++) {
           total += Number(arr[i]) || 0;
         }
         return round2(total);
@@ -1987,12 +2306,11 @@
 
       /* =======================================================================
          2. PARSER ARITMÉTICO SEGURO (SEM eval / SEM new Function)
-         Suporta: +, -, −, sinais unários, parênteses, vírgula/ponto decimal.
          ======================================================================= */
       function parseExpression(raw) {
         if (typeof raw !== 'string') return { ok: false, empty: true, value: 0 };
 
-        let s = raw.split('=')[0]
+        var s = raw.split('=')[0]
           .replace(/−/g, '-')
           .replace(/,/g, '.')
           .replace(/\s+/g, '');
@@ -2000,22 +2318,21 @@
         if (!s) return { ok: false, empty: true, value: 0 };
         if (/[^0-9.+\-()]/.test(s)) return { ok: false, empty: false, value: 0 };
 
-        // Ignora operadores pendentes enquanto o usuário ainda digita
         s = s.replace(/[+\-.]+$/g, '');
         if (!s) return { ok: false, empty: true, value: 0 };
 
-        let pos = 0;
-        const len = s.length;
+        var pos = 0;
+        var len = s.length;
 
         function peek() { return pos < len ? s[pos] : ''; }
         function consume() { return s[pos++]; }
 
         function parseAddSub() {
-          let left = parseUnary();
+          var left = parseUnary();
           if (left === null) return null;
           while (peek() === '+' || peek() === '-') {
-            const op = consume();
-            const right = parseUnary();
+            var op = consume();
+            var right = parseUnary();
             if (right === null) return null;
             left = op === '+' ? left + right : left - right;
           }
@@ -2029,7 +2346,7 @@
           }
           if (peek() === '-') {
             consume();
-            const val = parseUnary();
+            var val = parseUnary();
             return val === null ? null : -val;
           }
           return parsePrimary();
@@ -2038,7 +2355,7 @@
         function parsePrimary() {
           if (peek() === '(') {
             consume();
-            const inside = parseAddSub();
+            var inside = parseAddSub();
             if (inside === null || peek() !== ')') return null;
             consume();
             return inside;
@@ -2047,11 +2364,11 @@
         }
 
         function parseNumber() {
-          const start = pos;
-          let dotCount = 0;
-          let digitCount = 0;
+          var start = pos;
+          var dotCount = 0;
+          var digitCount = 0;
           while (pos < len) {
-            const ch = s[pos];
+            var ch = s[pos];
             if (ch >= '0' && ch <= '9') {
               digitCount++;
               pos++;
@@ -2064,11 +2381,11 @@
             }
           }
           if (digitCount === 0 || pos === start) return null;
-          const num = Number(s.slice(start, pos));
+          var num = Number(s.slice(start, pos));
           return Number.isFinite(num) ? num : null;
         }
 
-        const result = parseAddSub();
+        var result = parseAddSub();
         if (result === null || pos !== len || !Number.isFinite(result)) {
           return { ok: false, empty: false, value: 0 };
         }
@@ -2083,24 +2400,24 @@
       }
 
       function createDefaultState() {
-        const shifts = [];
-        for (let i = 1; i <= DEFAULT_SHIFT_COUNT; i++) {
+        var shifts = [];
+        for (var i = 1; i <= DEFAULT_SHIFT_COUNT; i++) {
           shifts.push(createShift(i));
         }
         return {
           shifts: shifts,
           selShift: 1,
           selType: 'ganhos',
-          nextDir: 'vertical',
+          nextDir: 'horizontal',
           themeColor: DEFAULT_COLOR
         };
       }
 
       function sanitizeNumberArray(arr) {
         if (!Array.isArray(arr)) return [];
-        const out = [];
-        for (let i = 0; i < arr.length; i++) {
-          const n = Number(arr[i]);
+        var out = [];
+        for (var i = 0; i < arr.length; i++) {
+          var n = Number(arr[i]);
           if (Number.isFinite(n)) out.push(round2(n));
         }
         return out;
@@ -2108,14 +2425,14 @@
 
       function loadState() {
         try {
-          const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(LEGACY_STORAGE_KEY);
+          var raw = window.localStorage.getItem(STORAGE_KEY);
           if (!raw) return createDefaultState();
-          const parsed = JSON.parse(raw);
+          var parsed = JSON.parse(raw);
           if (!parsed || !Array.isArray(parsed.shifts) || parsed.shifts.length < MIN_SHIFTS) {
             return createDefaultState();
           }
 
-          const shifts = parsed.shifts.slice(0, MAX_SHIFTS).map(function (item, idx) {
+          var shifts = parsed.shifts.slice(0, MAX_SHIFTS).map(function (item, idx) {
             return {
               id: idx + 1,
               ganhos: item ? sanitizeNumberArray(item.ganhos) : [],
@@ -2123,11 +2440,11 @@
             };
           });
 
-          const rawShift = Number(parsed.selShift);
-          const selShift = (Number.isInteger(rawShift) && rawShift >= 1 && rawShift <= shifts.length) ? rawShift : 1;
-          const selType = parsed.selType === 'perdas' ? 'perdas' : 'ganhos';
-          const nextDir = parsed.nextDir === 'horizontal' ? 'horizontal' : 'vertical';
-          const themeColor = normalizeHex(parsed.themeColor);
+          var rawShift = Number(parsed.selShift);
+          var selShift = (Number.isInteger(rawShift) && rawShift >= 1 && rawShift <= shifts.length) ? rawShift : 1;
+          var selType = parsed.selType === 'perdas' ? 'perdas' : 'ganhos';
+          var nextDir = parsed.nextDir === 'vertical' ? 'vertical' : 'horizontal';
+          var themeColor = normalizeHex(parsed.themeColor);
 
           return { shifts: shifts, selShift: selShift, selType: selType, nextDir: nextDir, themeColor: themeColor };
         } catch (err) {
@@ -2139,7 +2456,7 @@
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
         } catch (err) {
-          // Ignora bloqueio de armazenamento em iframes restritos
+          // Ignora bloqueio de armazenamento em file:// ou visualizadores restritos
         }
       }
 
@@ -2147,7 +2464,7 @@
         return {
           selShift: stateObj.selShift,
           selType: stateObj.selType,
-          nextDir: stateObj.nextDir === 'horizontal' ? 'horizontal' : 'vertical',
+          nextDir: stateObj.nextDir === 'vertical' ? 'vertical' : 'horizontal',
           themeColor: normalizeHex(stateObj.themeColor),
           shifts: stateObj.shifts.map(function (s) {
             return {
@@ -2160,12 +2477,12 @@
       }
 
       /* =======================================================================
-         4. FORMATAÇÃO DO SUBTÍTULO ACUMULADO (EX.: 20+10, 30+5)
+         4. SUBTÍTULOS ACUMULADOS (EX.: 20+10)
          ======================================================================= */
       function formatCellSubtitle(entries) {
         if (!Array.isArray(entries) || entries.length < 2) return '';
-        const prevSum = sumList(entries.slice(0, entries.length - 1));
-        const last = round2(entries[entries.length - 1]);
+        var prevSum = sumList(entries.slice(0, entries.length - 1));
+        var last = round2(entries[entries.length - 1]);
         if (last < 0) {
           return fmtCompact(prevSum) + '−' + fmtCompact(Math.abs(last));
         }
@@ -2173,9 +2490,9 @@
       }
 
       function formatCellTooltip(entries) {
-        if (!Array.isArray(entries) || entries.length === 0) return 'Clique para selecionar';
-        const parts = entries.map(function (v, idx) {
-          const r = round2(v);
+        if (!Array.isArray(entries) || entries.length === 0) return 'Toque para selecionar';
+        var parts = entries.map(function (v, idx) {
+          var r = round2(v);
           if (idx === 0) return fmtCompact(r);
           return r < 0 ? '−' + fmtCompact(Math.abs(r)) : '+' + fmtCompact(r);
         });
@@ -2186,15 +2503,15 @@
          5. INICIALIZAÇÃO E CONTROLADOR DA INTERFACE
          ======================================================================= */
       function init() {
-        let state = loadState();
-        let undoStack = [];
-        let currentExpr = '';
-        let pulseCell = null;
-        let resetArmTimer = null;
-        let calcArmMode = null; // 'table' | 'cell' | null
-        let calcArmTimer = null;
+        var state = loadState();
+        var undoStack = [];
+        var currentExpr = '';
+        var pulseCell = null;
+        var resetArmTimer = null;
+        var calcArmMode = null; // 'table' | 'cell' | null
+        var calcArmTimer = null;
 
-        const el = {
+        var el = {
           btnColorMenu: document.getElementById('btnColorMenu'),
           colorTriggerDot: document.getElementById('colorTriggerDot'),
           colorBackdrop: document.getElementById('colorBackdrop'),
@@ -2218,7 +2535,6 @@
           btnTypeGain: document.getElementById('btnTypeGain'),
           btnTypeLoss: document.getElementById('btnTypeLoss'),
           displayBox: document.getElementById('displayBox'),
-          miniBanner: document.getElementById('miniBanner'),
           miniScroll: document.getElementById('miniScroll'),
           miniTableBody: document.getElementById('miniTableBody'),
           miniTableFoot: document.getElementById('miniTableFoot'),
@@ -2239,7 +2555,6 @@
           toastRegion: document.getElementById('toastRegion')
         };
 
-        // Monta as opções de cores prontas uma única vez
         el.colorSwatches.innerHTML = PRESET_COLORS.map(function (preset) {
           return '<button type="button" class="color-swatch" data-swatch-hex="' + preset.hex + '" ' +
             'style="background:' + preset.hex + ';color:#FFFFFF;" ' +
@@ -2247,7 +2562,7 @@
         }).join('');
 
         function getShift(id) {
-          for (let i = 0; i < state.shifts.length; i++) {
+          for (var i = 0; i < state.shifts.length; i++) {
             if (state.shifts[i].id === id) return state.shifts[i];
           }
           return state.shifts[0];
@@ -2294,7 +2609,7 @@
         }
 
         function hasAnyTableValue() {
-          for (let i = 0; i < state.shifts.length; i++) {
+          for (var i = 0; i < state.shifts.length; i++) {
             if (state.shifts[i].ganhos.length > 0 || state.shifts[i].perdas.length > 0) {
               return true;
             }
@@ -2303,11 +2618,9 @@
         }
 
         function clearTableValues() {
-          if (!hasAnyTableValue()) {
-            return;
-          }
+          if (!hasAnyTableValue()) return;
           pushUndo();
-          for (let i = 0; i < state.shifts.length; i++) {
+          for (var i = 0; i < state.shifts.length; i++) {
             state.shifts[i].ganhos = [];
             state.shifts[i].perdas = [];
           }
@@ -2317,10 +2630,8 @@
         }
 
         function clearSelectedCell() {
-          const sh = getShift(state.selShift);
-          if (sh[state.selType].length === 0) {
-            return;
-          }
+          var sh = getShift(state.selShift);
+          if (!sh || sh[state.selType].length === 0) return;
           pushUndo();
           sh[state.selType] = [];
           saveState(state);
@@ -2328,17 +2639,17 @@
         }
 
         function renderColorUI() {
-          const applied = applyThemeColor(state.themeColor);
+          var applied = applyThemeColor(state.themeColor);
           state.themeColor = applied;
           el.colorTriggerDot.style.background = applied;
           el.inputCustomColor.value = applied;
           el.colorHexLabel.textContent = applied;
           el.btnResetColor.disabled = applied === DEFAULT_COLOR;
 
-          const swatches = el.colorSwatches.querySelectorAll('.color-swatch');
-          for (let i = 0; i < swatches.length; i++) {
-            const btn = swatches[i];
-            const isMatch = btn.getAttribute('data-swatch-hex') === applied;
+          var swatches = el.colorSwatches.querySelectorAll('.color-swatch');
+          for (var i = 0; i < swatches.length; i++) {
+            var btn = swatches[i];
+            var isMatch = btn.getAttribute('data-swatch-hex') === applied;
             btn.classList.toggle('is-active', isMatch);
             btn.textContent = isMatch ? '✓' : '';
           }
@@ -2368,16 +2679,20 @@
         }
 
         function showToast(msg) {
-          const div = document.createElement('div');
-          div.className = 'toast';
-          div.textContent = msg;
-          el.toastRegion.appendChild(div);
-          window.setTimeout(function () {
-            div.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
-            div.style.opacity = '0';
-            div.style.transform = 'translateY(6px)';
-            window.setTimeout(function () { div.remove(); }, 240);
-          }, 2200);
+          try {
+            var div = document.createElement('div');
+            div.className = 'toast';
+            div.textContent = msg;
+            el.toastRegion.appendChild(div);
+            window.setTimeout(function () {
+              div.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
+              div.style.opacity = '0';
+              div.style.transform = 'translateY(6px)';
+              window.setTimeout(function () { div.remove(); }, 240);
+            }, 2200);
+          } catch (err) {
+            // Falha silenciosa em toast
+          }
         }
 
         function shakeDisplay() {
@@ -2387,14 +2702,14 @@
         }
 
         function getNextTarget() {
-          let idx = state.shifts.findIndex(function (s) { return s.id === state.selShift; });
+          var idx = state.shifts.findIndex(function (s) { return s.id === state.selShift; });
           if (idx === -1) idx = 0;
 
           if (state.nextDir === 'horizontal') {
             if (state.selType === 'ganhos') {
               return { shiftId: state.shifts[idx].id, type: 'perdas' };
             }
-            const nextIdx = (idx + 1) % state.shifts.length;
+            var nextIdx = (idx + 1) % state.shifts.length;
             return { shiftId: state.shifts[nextIdx].id, type: 'ganhos' };
           }
 
@@ -2407,27 +2722,24 @@
           };
         }
 
-        /* -------------------------------------------------------------------
-           FORMATAÇÃO COMPACTA E ROLAGEM DA MINIATURA
-           ------------------------------------------------------------------- */
         function fmtMini(n) {
-          const r = round2(n);
+          var r = round2(n);
           if (Math.abs(r) < 1e-9) return '0';
           return r < 0 ? '−' + fmtCompact(Math.abs(r)) : fmtCompact(r);
         }
 
         function scrollMiniToSelected() {
           if (!el.miniScroll || !el.miniTableBody) return;
-          const activeRow = el.miniTableBody.querySelector('tr[data-mini-row="' + state.selShift + '"]');
+          var activeRow = el.miniTableBody.querySelector('tr[data-mini-row="' + state.selShift + '"]');
           if (!activeRow) return;
-          const theadEl = el.miniScroll.querySelector('thead');
-          const tfootEl = el.miniScroll.querySelector('tfoot');
-          const headH = theadEl ? theadEl.offsetHeight : 16;
-          const footH = tfootEl ? tfootEl.offsetHeight : 17;
-          const rowTop = activeRow.offsetTop;
-          const rowBottom = rowTop + activeRow.offsetHeight;
-          const viewTop = el.miniScroll.scrollTop + headH;
-          const viewBottom = el.miniScroll.scrollTop + el.miniScroll.clientHeight - footH;
+          var theadEl = el.miniScroll.querySelector('thead');
+          var tfootEl = el.miniScroll.querySelector('tfoot');
+          var headH = theadEl ? theadEl.offsetHeight : 16;
+          var footH = tfootEl ? tfootEl.offsetHeight : 17;
+          var rowTop = activeRow.offsetTop;
+          var rowBottom = rowTop + activeRow.offsetHeight;
+          var viewTop = el.miniScroll.scrollTop + headH;
+          var viewBottom = el.miniScroll.scrollTop + el.miniScroll.clientHeight - footH;
           if (rowTop < viewTop) {
             el.miniScroll.scrollTop = Math.max(0, rowTop - headH);
           } else if (rowBottom > viewBottom) {
@@ -2435,42 +2747,72 @@
           }
         }
 
-        /* -------------------------------------------------------------------
-           RENDERIZAÇÃO DA TABELA PRINCIPAL E DA MINIATURA
-           ------------------------------------------------------------------- */
-        function renderTable() {
-          let totalGainsAll = 0;
-          let totalLossesAll = 0;
-          let anyGain = false;
-          let anyLoss = false;
-          const miniRows = [];
+        /* Auto-ajuste de fonte apenas quando o número ultrapassa a largura da célula */
+        function autoShrinkTableNumbers() {
+          try {
+            var cells = el.tableBody.querySelectorAll('.cell-val:not(.is-dash), .cell-total:not(.is-dash)');
+            var footCells = el.tableFoot.querySelectorAll('td:not(.geral-label):not(.geral-dash)');
+            var all = [];
+            var i;
+            for (i = 0; i < cells.length; i++) all.push(cells[i]);
+            for (i = 0; i < footCells.length; i++) all.push(footCells[i]);
 
-          const rowsHtml = state.shifts.map(function (sh) {
-            const hasG = sh.ganhos.length > 0;
-            const hasL = sh.perdas.length > 0;
-            const sumG = hasG ? sumList(sh.ganhos) : 0;
-            const sumL = hasL ? sumList(sh.perdas) : 0;
+            for (i = 0; i < all.length; i++) {
+              var node = all[i];
+              node.style.fontSize = '';
+              var parent = node.tagName === 'TD' ? node : node.parentElement;
+              if (!parent) continue;
+              var style = window.getComputedStyle(parent);
+              var pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+              var avail = parent.clientWidth - pad - 2;
+              if (avail <= 0) continue;
+              var currentSize = parseFloat(window.getComputedStyle(node).fontSize) || 15;
+              var minSize = 10;
+              var tries = 0;
+              while (node.scrollWidth > avail && currentSize > minSize && tries < 10) {
+                currentSize -= 0.75;
+                node.style.fontSize = currentSize + 'px';
+                tries++;
+              }
+            }
+          } catch (err) {
+            // Ignora erro de cálculo de layout em visualizadores restritos
+          }
+        }
+
+        function renderTable() {
+          var totalGainsAll = 0;
+          var totalLossesAll = 0;
+          var anyGain = false;
+          var anyLoss = false;
+          var miniRows = [];
+
+          var rowsHtml = state.shifts.map(function (sh) {
+            var hasG = sh.ganhos.length > 0;
+            var hasL = sh.perdas.length > 0;
+            var sumG = hasG ? sumList(sh.ganhos) : 0;
+            var sumL = hasL ? sumList(sh.perdas) : 0;
 
             if (hasG) { anyGain = true; totalGainsAll += sumG; }
             if (hasL) { anyLoss = true; totalLossesAll += sumL; }
 
-            const rowTot = round2(sumG - sumL);
-            const hasRow = hasG || hasL;
+            var rowTot = round2(sumG - sumL);
+            var hasRow = hasG || hasL;
 
-            const selG = state.selShift === sh.id && state.selType === 'ganhos';
-            const selL = state.selShift === sh.id && state.selType === 'perdas';
-            const pulseG = pulseCell === (sh.id + ':ganhos') ? ' pulse-gain' : '';
-            const pulseL = pulseCell === (sh.id + ':perdas') ? ' pulse-loss' : '';
+            var selG = state.selShift === sh.id && state.selType === 'ganhos';
+            var selL = state.selShift === sh.id && state.selType === 'perdas';
+            var pulseG = pulseCell === (sh.id + ':ganhos') ? ' pulse-gain' : '';
+            var pulseL = pulseCell === (sh.id + ':perdas') ? ' pulse-loss' : '';
 
-            const subG = formatCellSubtitle(sh.ganhos);
-            const subL = formatCellSubtitle(sh.perdas);
-            const tipG = escapeHtml(formatCellTooltip(sh.ganhos));
-            const tipL = escapeHtml(formatCellTooltip(sh.perdas));
+            var subG = formatCellSubtitle(sh.ganhos);
+            var subL = formatCellSubtitle(sh.perdas);
+            var tipG = escapeHtml(formatCellTooltip(sh.ganhos));
+            var tipL = escapeHtml(formatCellTooltip(sh.perdas));
 
-            let totClass = 'cell-total is-dash';
-            let miniTotClass = 'mini-tot is-dash';
-            let totText = '—';
-            let miniTotText = '—';
+            var totClass = 'cell-total is-dash';
+            var miniTotClass = 'mini-tot is-dash';
+            var totText = '—';
+            var miniTotText = '—';
             if (hasRow) {
               totText = fmtBR(rowTot);
               miniTotText = fmtMini(rowTot);
@@ -2533,12 +2875,12 @@
 
           el.tableBody.innerHTML = rowsHtml;
 
-          const netAll = round2(totalGainsAll - totalLossesAll);
-          const anyAll = anyGain || anyLoss;
-          const displayLoss = round2(-totalLossesAll);
+          var netAll = round2(totalGainsAll - totalLossesAll);
+          var anyAll = anyGain || anyLoss;
+          var displayLoss = round2(-totalLossesAll);
 
-          let netClass = 'geral-dash';
-          let miniNetClass = 'mini-geral-dash';
+          var netClass = 'geral-dash';
+          var miniNetClass = 'mini-geral-dash';
           if (anyAll) {
             if (netAll > 0) {
               netClass = 'geral-tot is-pos';
@@ -2560,37 +2902,47 @@
               '<td class="' + netClass + ' tabular">' + (anyAll ? fmtBR(netAll) : '—') + '</td>' +
             '</tr>';
 
-          if (el.miniTableBody && el.miniTableFoot) {
-            el.miniTableBody.innerHTML = miniRows.join('');
-            el.miniTableFoot.innerHTML =
-              '<tr>' +
-                '<td class="mini-geral-lbl">GERAL</td>' +
-                '<td class="' + (anyGain ? 'mini-geral-gain' : 'mini-geral-dash') + ' tabular">' + (anyGain ? fmtMini(totalGainsAll) : '—') + '</td>' +
-                '<td class="' + (anyLoss ? 'mini-geral-loss' : 'mini-geral-dash') + ' tabular">' + (anyLoss ? fmtMini(displayLoss) : '—') + '</td>' +
-                '<td class="' + miniNetClass + ' tabular">' + (anyAll ? fmtMini(netAll) : '—') + '</td>' +
-              '</tr>';
-            scrollMiniToSelected();
-          }
+          el.miniTableBody.innerHTML = miniRows.join('');
+          el.miniTableFoot.innerHTML =
+            '<tr>' +
+              '<td class="mini-geral-lbl">GERAL</td>' +
+              '<td class="' + (anyGain ? 'mini-geral-gain' : 'mini-geral-dash') + ' tabular">' + (anyGain ? fmtMini(totalGainsAll) : '—') + '</td>' +
+              '<td class="' + (anyLoss ? 'mini-geral-loss' : 'mini-geral-dash') + ' tabular">' + (anyLoss ? fmtMini(displayLoss) : '—') + '</td>' +
+              '<td class="' + miniNetClass + ' tabular">' + (anyAll ? fmtMini(netAll) : '—') + '</td>' +
+            '</tr>';
 
-          // Consome o pulso após renderizar para não repetir em cliques seguintes
+          scrollMiniToSelected();
+          autoShrinkTableNumbers();
+
           if (pulseCell) {
             pulseCell = null;
           }
         }
 
         function updateSubmitKey() {
-          const isGain = state.selType === 'ganhos';
+          var isGain = state.selType === 'ganhos';
 
           if (!currentExpr) {
-            const next = getNextTarget();
-            const nextTypeLabel = next.type === 'ganhos' ? 'Ganhos' : 'Perdas';
-            const isHoriz = state.nextDir === 'horizontal';
-            const desc = 'Avançar para Turno ' + next.shiftId + ' · ' + nextTypeLabel;
+            var next = getNextTarget();
+            var nextTypeLabel = next.type === 'ganhos' ? 'Ganhos' : 'Perdas';
+            var isHoriz = state.nextDir === 'horizontal';
+            var desc = 'Avançar para Turno ' + next.shiftId + ' · ' + nextTypeLabel;
             el.btnEnterKey.className = 'key-btn key-submit is-next-mode' + (isGain ? '' : ' is-loss');
             el.enterKeyLabel.textContent = 'Próximo';
             el.enterKeyIcon.textContent = isHoriz ? '→' : '↓';
             el.btnEnterKey.title = desc;
             el.btnEnterKey.setAttribute('aria-label', desc);
+            return;
+          }
+
+          var parsed = parseExpression(currentExpr);
+          var hasOp = /[+\-−()]/.test(currentExpr.slice(1));
+          if (hasOp && parsed.ok) {
+            el.btnEnterKey.className = 'key-btn key-submit is-expr-mode' + (isGain ? '' : ' is-loss');
+            el.enterKeyLabel.textContent = '= ' + fmtBR(parsed.value);
+            el.enterKeyIcon.textContent = '↵';
+            el.btnEnterKey.title = 'Lançar resultado no Turno ' + state.selShift + ' · ' + (isGain ? 'Ganhos' : 'Perdas');
+            el.btnEnterKey.setAttribute('aria-label', 'Lançar resultado ' + fmtBR(parsed.value));
           } else {
             el.btnEnterKey.className = 'key-btn key-submit' + (isGain ? '' : ' is-loss');
             el.enterKeyLabel.textContent = 'Lançar';
@@ -2601,7 +2953,7 @@
         }
 
         function updatePreview() {
-          const isGain = state.selType === 'ganhos';
+          var isGain = state.selType === 'ganhos';
 
           if (!currentExpr) {
             el.exprDisplay.textContent = '00';
@@ -2610,12 +2962,11 @@
             el.exprDisplay.textContent = currentExpr;
             el.exprDisplay.className = 'expr-display tabular';
           }
-          // Mantém sempre o final da expressão visível
           el.exprDisplay.scrollLeft = el.exprDisplay.scrollWidth;
 
           updateSubmitKey();
 
-          const parsed = parseExpression(currentExpr);
+          var parsed = parseExpression(currentExpr);
           if (parsed.empty) {
             el.previewBtn.className = 'preview-btn tabular is-empty';
             el.previewBtn.innerHTML = '&nbsp;';
@@ -2630,8 +2981,8 @@
             return;
           }
 
-          const hasOp = /[+\-−()]/.test(currentExpr.slice(1));
-          const label = hasOp
+          var hasOp = /[+\-−()]/.test(currentExpr.slice(1));
+          var label = hasOp
             ? '= ' + fmtBR(parsed.value) + ' ↵'
             : 'Lançar ' + fmtBR(parsed.value);
 
@@ -2641,33 +2992,32 @@
         }
 
         function renderControls() {
-          const isGain = state.selType === 'ganhos';
-          const typeLabel = isGain ? 'Ganhos' : 'Perdas';
+          var isGain = state.selType === 'ganhos';
+          var typeLabel = isGain ? 'Ganhos' : 'Perdas';
 
           el.targetPill.textContent = 'Destino: Turno ' + state.selShift + ' · ' + typeLabel;
           el.targetPill.className = 'target-pill ' + (isGain ? 'is-gain' : 'is-loss');
 
           el.turnPills.innerHTML = state.shifts.map(function (sh) {
-            const active = sh.id === state.selShift ? ' is-active' : '';
+            var active = sh.id === state.selShift ? ' is-active' : '';
             return '<button type="button" class="pill-btn tabular' + active + '" data-pill-shift="' + sh.id + '">' + sh.id + '</button>';
           }).join('');
 
           el.btnTypeGain.className = 'type-btn' + (isGain ? ' is-active-gain' : '');
           el.btnTypeLoss.className = 'type-btn' + (!isGain ? ' is-active-loss' : '');
-
           el.displayBox.className = 'display-box ' + (isGain ? 'is-gain-mode' : 'is-loss-mode');
 
-          const isHoriz = state.nextDir === 'horizontal';
+          var isHoriz = state.nextDir === 'horizontal';
           el.btnNextDir.className = 'key-btn key-dir' + (isHoriz ? ' is-horizontal' : '');
           el.nextDirIcon.textContent = isHoriz ? '→' : '↓';
           el.nextDirLabel.textContent = isHoriz ? 'Horizontal' : 'Vertical';
-          const dirDesc = isHoriz
+          var dirDesc = isHoriz
             ? 'Sentido atual: Horizontal (Ganho → Perda). Toque para mudar para Vertical.'
             : 'Sentido atual: Vertical (Turno abaixo). Toque para mudar para Horizontal.';
           el.btnNextDir.title = dirDesc;
           el.btnNextDir.setAttribute('aria-label', dirDesc);
 
-          const currentShift = getShift(state.selShift);
+          var currentShift = getShift(state.selShift);
           el.btnUndo.disabled = undoStack.length === 0;
           el.btnAddShift.disabled = state.shifts.length >= MAX_SHIFTS;
           el.btnRemoveShift.disabled = state.shifts.length <= MIN_SHIFTS;
@@ -2677,21 +3027,33 @@
         }
 
         function renderAll() {
-          renderColorUI();
-          renderTable();
-          renderControls();
+          try {
+            renderColorUI();
+            renderTable();
+            renderControls();
+          } catch (err) {
+            dismissSplash();
+          }
         }
 
         /* -------------------------------------------------------------------
            AÇÕES PRINCIPAIS (LANÇAR, PRÓXIMO, TECLADO, DESFAZER)
            ------------------------------------------------------------------- */
+        function advanceNext() {
+          var next = getNextTarget();
+          state.selShift = next.shiftId;
+          state.selType = next.type;
+          saveState(state);
+          renderAll();
+        }
+
         function submitValue() {
           if (!currentExpr) {
             advanceNext();
             return;
           }
 
-          const parsed = parseExpression(currentExpr);
+          var parsed = parseExpression(currentExpr);
           if (parsed.empty || !parsed.ok || Math.abs(parsed.value) < 1e-9) {
             shakeDisplay();
             if (!parsed.empty && !parsed.ok) {
@@ -2702,19 +3064,11 @@
             return;
           }
 
-          const sh = getShift(state.selShift);
+          var sh = getShift(state.selShift);
           pushUndo();
           sh[state.selType].push(parsed.value);
           pulseCell = sh.id + ':' + state.selType;
           currentExpr = '';
-          saveState(state);
-          renderAll();
-        }
-
-        function advanceNext() {
-          const next = getNextTarget();
-          state.selShift = next.shiftId;
-          state.selType = next.type;
           saveState(state);
           renderAll();
         }
@@ -2756,7 +3110,7 @@
               clearSelectedCell();
               return;
             }
-            const sh = getShift(state.selShift);
+            var sh = getShift(state.selShift);
             if (!sh || sh[state.selType].length === 0) {
               disarmCalcClear();
               return;
@@ -2766,8 +3120,8 @@
           }
           disarmCalcClear();
           if (key === ',') {
-            const parts = currentExpr.split(/[+\-−()]/);
-            const last = parts[parts.length - 1] || '';
+            var parts = currentExpr.split(/[+\-−()]/);
+            var last = parts[parts.length - 1] || '';
             if (last.indexOf(',') !== -1 || last.indexOf('.') !== -1) return;
             if (!last) currentExpr += '0';
             currentExpr += ',';
@@ -2776,7 +3130,7 @@
           }
           if (key === '+' || key === '−') {
             if (!currentExpr) return;
-            const lastChar = currentExpr[currentExpr.length - 1];
+            var lastChar = currentExpr[currentExpr.length - 1];
             if (lastChar === '+' || lastChar === '−' || lastChar === '-') {
               currentExpr = currentExpr.slice(0, -1) + key;
             } else if (lastChar !== '(') {
@@ -2800,8 +3154,8 @@
           if (undoStack.length === 0) return;
           disarmReset();
           disarmCalcClear();
-          const currentDir = state.nextDir;
-          const currentColor = state.themeColor;
+          var currentDir = state.nextDir;
+          var currentColor = state.themeColor;
           state = undoStack.pop();
           state.nextDir = currentDir;
           state.themeColor = currentColor;
@@ -2822,7 +3176,7 @@
         el.colorBackdrop.addEventListener('click', closeColorPanel);
 
         el.colorSwatches.addEventListener('click', function (e) {
-          const btn = e.target.closest('[data-swatch-hex]');
+          var btn = e.target.closest('[data-swatch-hex]');
           if (!btn) return;
           setThemeColor(btn.getAttribute('data-swatch-hex'));
         });
@@ -2851,8 +3205,8 @@
           disarmReset();
           disarmCalcClear();
           pushUndo();
-          const keptDir = state.nextDir;
-          const keptColor = state.themeColor;
+          var keptDir = state.nextDir;
+          var keptColor = state.themeColor;
           state = createDefaultState();
           state.nextDir = keptDir;
           state.themeColor = keptColor;
@@ -2891,7 +3245,7 @@
         });
 
         el.tableBody.addEventListener('click', function (e) {
-          const btn = e.target.closest('.cell-btn');
+          var btn = e.target.closest('.cell-btn');
           if (!btn) return;
           disarmCalcClear();
           state.selShift = Number(btn.getAttribute('data-shift'));
@@ -2901,7 +3255,7 @@
         });
 
         el.miniTableBody.addEventListener('click', function (e) {
-          const btn = e.target.closest('.mini-cell-btn');
+          var btn = e.target.closest('.mini-cell-btn');
           if (!btn) return;
           disarmCalcClear();
           state.selShift = Number(btn.getAttribute('data-shift'));
@@ -2910,15 +3264,8 @@
           renderAll();
         });
 
-        el.miniBanner.addEventListener('click', function () {
-          const mainSection = document.querySelector('[aria-label="Tabela de turnos e resumo geral"]');
-          if (mainSection && typeof mainSection.scrollIntoView === 'function') {
-            mainSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        });
-
         el.turnPills.addEventListener('click', function (e) {
-          const btn = e.target.closest('[data-pill-shift]');
+          var btn = e.target.closest('[data-pill-shift]');
           if (!btn) return;
           disarmCalcClear();
           state.selShift = Number(btn.getAttribute('data-pill-shift'));
@@ -2945,7 +3292,7 @@
         });
 
         el.keypad.addEventListener('click', function (e) {
-          const btn = e.target.closest('[data-key]');
+          var btn = e.target.closest('[data-key]');
           if (!btn) return;
           handleKeypad(btn.getAttribute('data-key'));
         });
@@ -2956,21 +3303,26 @@
           renderControls();
         });
 
+        window.addEventListener('resize', autoShrinkTableNumbers);
+
         document.addEventListener('keydown', function (e) {
+          if (!splashClosed) {
+            dismissSplash();
+            return;
+          }
+
           if (e.key === 'Escape' && !el.colorPanel.hidden) {
             e.preventDefault();
             closeColorPanel();
             return;
           }
 
-          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key || '').toLowerCase() === 'z') {
             e.preventDefault();
             undoLast();
             return;
           }
+
           if (e.ctrlKey || e.metaKey || e.altKey) return;
 
           if (e.key >= '0' && e.key <= '9') {
@@ -2987,8 +3339,8 @@
           } else if (e.key === 'Escape') {
             handleKeypad('C');
           } else if (e.key === 'Enter' || e.key === '=') {
-            const target = e.target;
-            const isOtherBtn = target && target.id && (
+            var target = e.target;
+            var isOtherBtn = target && target.id && (
               target.id === 'btnColorMenu' ||
               target.id === 'btnCloseColor' ||
               target.id === 'btnResetColor' ||
@@ -2997,8 +3349,7 @@
               target.id === 'btnAddShift' ||
               target.id === 'btnRemoveShift' ||
               target.id === 'btnClearCell' ||
-              target.id === 'btnNextDir' ||
-              target.id === 'miniBanner'
+              target.id === 'btnNextDir'
             );
             if (!isOtherBtn) {
               e.preventDefault();
@@ -3007,7 +3358,6 @@
           }
         });
 
-        // Renderização inicial
         renderAll();
       }
 
@@ -3018,16 +3368,10 @@
       }
     })();
   </script>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function (error) {
-          console.error('Falha ao registrar o service worker:', error);
-        });
-      });
-    }
-  </script>
-
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+}
+</script>
 </body>
 </html>
